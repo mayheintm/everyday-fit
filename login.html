@@ -4,15 +4,35 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - Everyday Fit</title>
-  <!-- သီးသန့် login.css ဖိုင်သို့ ချိတ်ဆက်ခြင်း -->
   <link rel="stylesheet" href="login.css">
+  <style>
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrapper .form-input {
+      width: 100%;
+      padding-right: 42px;
+    }
+    .toggle-password-btn {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
 </head>
 <body>
 
-  <!-- Login Card Container -->
   <div class="login-card">
-    
-    <!-- App Logo & Title -->
     <div class="header-section">
       <span class="logo-emoji">🥗</span>
       <h1 class="title">Welcome Back</h1>
@@ -20,27 +40,36 @@
     </div>
 
     <!-- Login Form -->
-    <form onsubmit="handleLogin(event)" class="login-form">
+    <form id="loginForm" class="login-form">
       <div class="form-group">
-        <label for="usernameInput" class="form-label">Username</label>
+        <label for="emailInput" class="form-label">Email</label>
         <input 
-          type="text" 
-          id="usernameInput" 
+          type="email" 
+          id="emailInput" 
           required 
-          placeholder="Enter your name (e.g. May)" 
+          placeholder="Enter your email" 
           class="form-input"
         >
       </div>
 
       <div class="form-group">
         <label for="passwordInput" class="form-label">Password</label>
-        <input 
-          type="password" 
-          id="passwordInput" 
-          required 
-          placeholder="••••••••" 
-          class="form-input"
-        >
+        <div class="password-wrapper">
+          <input 
+            type="password" 
+            id="passwordInput" 
+            required 
+            placeholder="••••••••" 
+            class="form-input"
+          >
+          <button 
+            type="button" 
+            id="togglePasswordBtn" 
+            class="toggle-password-btn" 
+            aria-label="Show or hide password"
+            title="Show / Hide password"
+          >👁️</button>
+        </div>
       </div>
 
       <div class="form-options">
@@ -56,27 +85,80 @@
       </button>
     </form>
 
-    <!-- Footer Register Link -->
     <p class="footer-text">
       Don't have an account? 
-      <a href="#" class="signup-link">Sign up</a>
+      <a href="#" id="signupLink" class="signup-link">Sign up</a>
     </p>
-
   </div>
 
-  <script>
-    function handleLogin(event) {
-      event.preventDefault();
-      const username = document.getElementById('usernameInput').value.trim();
-      
-      if (username) {
-        // LocalStorage တွင် နာမည်ကို သိမ်းဆည်းခြင်း
-        localStorage.setItem('username', username);
-        
-        // index.html (Dashboard) သို့ တန်းသွားမည်
-        window.location.href = 'index.html';
-      }
+  <!-- Firebase Authentication Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword 
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDssi376jwTZLhwgMKQQ6iUJHBmO2-xyhY",
+      authDomain: "everyday-fit-7ff63.firebaseapp.com",
+      databaseURL: "https://everyday-fit-7ff63-default-rtdb.firebaseio.com",
+      projectId: "everyday-fit-7ff63",
+      storageBucket: "everyday-fit-7ff63.firebasestorage.app",
+      messagingSenderId: "613178768631",
+      appId: "1:613178768631:web:1d5f6eec830d8c2318a7f2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const passwordInput = document.getElementById('passwordInput');
+    const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+
+    if (passwordInput && togglePasswordBtn) {
+      togglePasswordBtn.addEventListener('click', () => {
+        const isPasswordHidden = passwordInput.type === 'password';
+        passwordInput.type = isPasswordHidden ? 'text' : 'password';
+        togglePasswordBtn.textContent = isPasswordHidden ? '🙈' : '👁️';
+      });
     }
+
+    // Sign In
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+
+      signInWithEmailAndPassword(auth, email, password)
+        .then((userCredential) => {
+          window.location.href = 'index.html';
+        })
+        .catch((error) => {
+          alert("Login Failed: " + error.message);
+        });
+    });
+
+    // Sign Up (Email & Password box ထဲ ရိုက်ထည့်ထားတာနဲ့ account အသစ် ဖန်တီးမည်)
+    document.getElementById('signupLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+
+      if (!email || !password) {
+        alert("Please enter both Email and Password first, then click Sign up.");
+        return;
+      }
+
+      createUserWithEmailAndPassword(auth, email, password)
+        .then((userCredential) => {
+          alert("Account created successfully!");
+          window.location.href = 'index.html';
+        })
+        .catch((error) => {
+          alert("Sign Up Failed: " + error.message);
+        });
+    });
   </script>
 
 </body>
