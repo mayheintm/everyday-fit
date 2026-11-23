@@ -1,15 +1,28 @@
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open('everyday-fit-v1').then((cache) => {
-      return cache.addAll(['index.html', 'manifest.json']);
+const CACHE_NAME = 'everyday-fit-v1';
+const ASSETS_TO_CACHE = [
+  './',
+  './index.html',
+  './login.html',
+  './style.css',
+  './login.css',
+  './script.js',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(ASSETS_TO_CACHE);
     })
   );
 });
 
-self.addEventListener('fetch', (e) => {
-  e.respondWith(
-    caches.match(e.request).then((response) => {
-      return response || fetch(e.request);
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    fetch(event.request).catch(() => {
+      return caches.match(event.request);
     })
   );
 });
