@@ -77,7 +77,7 @@
           <input type="checkbox" class="remember-checkbox">
           Remember me
         </label>
-        <a href="#" class="forgot-link">Forgot password?</a>
+        <a href="#" id="forgotPasswordLink" class="forgot-link">Forgot password?</a>
       </div>
 
       <button type="submit" class="submit-btn">
@@ -97,7 +97,8 @@
     import { 
       getAuth, 
       signInWithEmailAndPassword, 
-      createUserWithEmailAndPassword 
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail
     } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
     const firebaseConfig = {
@@ -159,6 +160,34 @@
           alert("Sign Up Failed: " + error.message);
         });
     });
+
+    // Forgot Password (Password reset email ပို့မည်)
+    const forgotPasswordLink = document.getElementById('forgotPasswordLink') || document.querySelector('.forgot-link');
+    if (forgotPasswordLink) {
+      forgotPasswordLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        const emailInputEl = document.getElementById('emailInput');
+        let email = emailInputEl ? emailInputEl.value.trim() : "";
+
+        if (!email) {
+          const entered = prompt("Please enter your registered email address to reset your password:");
+          email = entered ? entered.trim() : "";
+        }
+
+        if (!email) {
+          alert("Please enter an email address first.");
+          return;
+        }
+
+        sendPasswordResetEmail(auth, email)
+          .then(() => {
+            alert("Password reset email sent to " + email + "! Please check your inbox (and Spam/Junk folder).");
+          })
+          .catch((error) => {
+            alert("Reset Failed: " + error.message);
+          });
+      });
+    }
   </script>
 
 </body>
