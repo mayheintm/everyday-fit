@@ -174,23 +174,286 @@ const translations = {
   }
 };
 
-// --- Meal Datasets ---
+// --- Helper Functions ---
+function getElement(id) {
+  return document.getElementById(id);
+}
+
+function getCurrentLang() {
+  return getElement('langSelect')?.value || 'en';
+}
+
+function getMealText(fieldValue, lang = getCurrentLang()) {
+  if (fieldValue && typeof fieldValue === 'object') {
+    return fieldValue[lang] || fieldValue.en || fieldValue.my || fieldValue.ja || '';
+  }
+  return fieldValue || '';
+}
+
+function formatDateTime(date = new Date()) {
+  return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`;
+}
+
+// --- Meal Datasets (3 Languages: en, my, ja) ---
 const breakfastOptions = [
-  { name: "Avocado Toast with Eggs & Honey Yogurt", cal: 450, ing: "Whole grain bread, Avocado, 2 Boiled eggs, Greek yogurt, Honey", step1: "Toast 2 slices of whole grain bread and mash 1/2 ripe avocado on top.", step2: "Top with 2 soft-boiled eggs, salt, and pepper.", step3: "Serve alongside 150g Greek yogurt drizzled with honey." },
-  { name: "Oatmeal Banana Bowl with Almond Butter", cal: 420, ing: "Rolled oats, Almond milk, 1 Banana, 1 tbsp Almond butter, Chia seeds", step1: "Cook rolled oats in almond milk over medium heat.", step2: "Top with sliced banana and a tablespoon of almond butter.", step3: "Sprinkle chia seeds and enjoy warm." },
-  { name: "Japanese Tamagoyaki & Salmon Breakfast Set", cal: 460, ing: "Grilled Salmon, Rolled Omelet (Tamagoyaki), Steamed Rice, Miso Soup", step1: "Grill a small fillet of salted salmon until crisp.", step2: "Prepare 2-egg Japanese rolled omelet (tamagoyaki).", step3: "Serve with a bowl of rice and warm miso soup." }
+  {
+    name: {
+      en: "Avocado Toast with Eggs & Honey Yogurt",
+      my: "ထောပတ်သီးပေါင်မုန့်ကြက်ဥနှင့် ပျားရည်ဒိန်ချဉ်",
+      ja: "アボカドトースト・卵・はちみつヨーグルト"
+    },
+    cal: 450,
+    ing: {
+      en: "Whole grain bread, Avocado, 2 Boiled eggs, Greek yogurt, Honey",
+      my: "ဂျုံကြမ်းပေါင်မုန့်၊ ထောပတ်သီး၊ ပြုတ်ထားသောကြက်ဥ ၂ လုံး၊ ဂရိဒိန်ချဉ်၊ ပျားရည်",
+      ja: "全粒粉パン、アボカド、ゆで卵2個、ギリシャヨーグルト、はちみつ"
+    },
+    step1: {
+      en: "Toast 2 slices of whole grain bread and mash 1/2 ripe avocado on top.",
+      my: "ဂျုံကြမ်းပေါင်မုန့် ၂ ချပ်ကို မီးကင်ပြီး မှည့်နေသော ထောပတ်သီးတစ်ခြမ်းကို ချေ၍ အပေါ်မှ တင်ပါ။",
+      ja: "全粒粉パン2枚をトーストし、熟したアボカド1/2個をつぶしてのせます。"
+    },
+    step2: {
+      en: "Top with 2 soft-boiled eggs, salt, and pepper.",
+      my: "အနှစ်ပျော့ပြုတ်ထားသော ကြက်ဥ ၂ လုံး၊ ဆားနှင့် ငရုတ်ကောင်းမှုန့် အနည်းငယ် ထည့်ပါ။",
+      ja: "半熟ゆで卵2個をのせ、塩とこしょうで味を調えます。"
+    },
+    step3: {
+      en: "Serve alongside 150g Greek yogurt drizzled with honey.",
+      my: "ဂရိဒိန်ချဉ် ၁၅၀ ဂရမ်ပေါ်တွင် ပျားရည်ဆမ်း၍ တွဲဖက်သုံးဆောင်ပါ။",
+      ja: "ギリシャヨーグルト150gにはちみつをかけ、一緒に添えます。"
+    }
+  },
+  {
+    name: {
+      en: "Oatmeal Banana Bowl with Almond Butter",
+      my: "ဗာဒံထောပတ်နှင့် ငှက်ပျောသီးအုတ်ဂျုံပန်းကန်",
+      ja: "アーモンドバター＆バナナオートミールボウル"
+    },
+    cal: 420,
+    ing: {
+      en: "Rolled oats, Almond milk, 1 Banana, 1 tbsp Almond butter, Chia seeds",
+      my: "အုတ်ဂျုံ၊ ဗာဒံနို့၊ ငှက်ပျောသီး ၁ လုံး၊ ဗာဒံထောပတ် စားပွဲဇွန်း ၁ ဇွန်း၊ ချီယာစေ့",
+      ja: "ロールドオーツ、アーモンドミルク、バナナ1本、アーモンドバター大さじ1、チアシード"
+    },
+    step1: {
+      en: "Cook rolled oats in almond milk over medium heat.",
+      my: "မီးအသင့်တင့်ဖြင့် အုတ်ဂျုံကို ဗာဒံနို့ထဲတွင် ကျက်သည်အထိ ကျိုပါ။",
+      ja: "中火でアーモンドミルクを使い、ロールドオーツを煮ます。"
+    },
+    step2: {
+      en: "Top with sliced banana and a tablespoon of almond butter.",
+      my: "လှီးထားသော ငှက်ပျောသီးနှင့် ဗာဒံထောပတ် စားပွဲဇွန်း ၁ ဇွန်း ထည့်ပါ။",
+      ja: "スライスしたバナナとアーモンドバター大さじ1をのせます。"
+    },
+    step3: {
+      en: "Sprinkle chia seeds and enjoy warm.",
+      my: "ချီယာစေ့ဖြူးပြီး ပူပူနွေးနွေး သုံးဆောင်ပါ။",
+      ja: "チアシードをふりかけ、温かいうちに召し上がってください。"
+    }
+  },
+  {
+    name: {
+      en: "Japanese Tamagoyaki & Salmon Breakfast Set",
+      my: "ဂျပန်စတိုင် ကြက်ဥလိပ်နှင့် ဆယ်လ်မွန် နံနက်စာအစုံ",
+      ja: "だし巻き卵と焼き鮭の和朝食セット"
+    },
+    cal: 460,
+    ing: {
+      en: "Grilled Salmon, Rolled Omelet (Tamagoyaki), Steamed Rice, Miso Soup",
+      my: "ကင်ထားသော ဆယ်လ်မွန်ငါး၊ ကြက်ဥလိပ် (Tamagoyaki)၊ ထမင်းဖြူ၊ မီဆိုစွပ်ပြုတ်",
+      ja: "焼き鮭、だし巻き卵、ご飯、味噌汁"
+    },
+    step1: {
+      en: "Grill a small fillet of salted salmon until crisp.",
+      my: "ဆားနယ်ထားသော ဆယ်လ်မွန်ငါးအသားလွှာကို ကြွပ်ရွလာသည်အထိ ကင်ပါ။",
+      ja: "塩鮭の切り身を皮がパリッとするまで焼きます。"
+    },
+    step2: {
+      en: "Prepare 2-egg Japanese rolled omelet (tamagoyaki).",
+      my: "ကြက်ဥ ၂ လုံးဖြင့် ဂျပန်စတိုင် ကြက်ဥလိပ် ပြုလုပ်ပါ။",
+      ja: "卵2個を使ってだし巻き卵を作ります。"
+    },
+    step3: {
+      en: "Serve with a bowl of rice and warm miso soup.",
+      my: "ထမင်းတစ်ပန်းကန်၊ မီဆိုစွပ်ပြုတ်ပူပူတို့နှင့် တွဲဖက်သုံးဆောင်ပါ။",
+      ja: "ご飯と温かい味噌汁を添えて完成です。"
+    }
+  }
 ];
 
 const lunchOptions = [
-  { name: "Chicken Teriyaki Rice Bowl with Broccoli", cal: 680, ing: "Grilled Chicken thigh, Japanese White Rice, Broccoli, Teriyaki sauce", step1: "Pan-sear 180g chicken thigh until golden and glaze with teriyaki sauce.", step2: "Serve over a bowl of steamed white rice (200g).", step3: "Add steamed broccoli and sprinkle sesame seeds on top." },
-  { name: "Quinoa Salmon Salad with Avocado & Lemon Dressing", cal: 620, ing: "Cooked Quinoa, Grilled Salmon fillet, Mixed greens, Avocado, Olive oil", step1: "Toss cooked quinoa with fresh mixed greens and cubed avocado.", step2: "Top with flaked grilled salmon.", step3: "Drizzle with extra virgin olive oil and fresh lemon juice." },
-  { name: "Beef Bulgogi with Rice and Kimchi", cal: 710, ing: "Marinated Beef slices, Steamed rice, Kimchi, Sesame oil, Spinach", step1: "Stir-fry marinated beef slices with onions and sesame oil.", step2: "Serve hot over steamed rice alongside traditional kimchi.", step3: "Add seasoned spinach namul on the side." }
+  {
+    name: {
+      en: "Chicken Teriyaki Rice Bowl with Broccoli",
+      my: "ဘရိုကိုလီနှင့် တယ်ရီယာကီ ကြက်သားထမင်းပန်းကန်",
+      ja: "チキン照り焼き丼・ブロッコリー添え"
+    },
+    cal: 680,
+    ing: {
+      en: "Grilled Chicken thigh, Japanese White Rice, Broccoli, Teriyaki sauce",
+      my: "ကင်ထားသော ကြက်ပေါင်သား၊ ဂျပန်ဆန်ထမင်းဖြူ၊ ဘရိုကိုလီ၊ တယ်ရီယာကီဆော့စ်",
+      ja: "鶏もも肉、白米、ブロッコリー、照り焼きソース"
+    },
+    step1: {
+      en: "Pan-sear 180g chicken thigh until golden and glaze with teriyaki sauce.",
+      my: "ကြက်ပေါင်သား ၁၈၀ ဂရမ်ကို ရွှေဝါရောင်သန်းလာသည်အထိ ကြော်ပြီး တယ်ရီယာကီဆော့စ် သုတ်ပါ။",
+      ja: "鶏もも肉180gを焼き色がつくまで焼き、照り焼きソースを絡めます。"
+    },
+    step2: {
+      en: "Serve over a bowl of steamed white rice (200g).",
+      my: "ပေါင်းထားသော ထမင်းဖြူ (၂၀၀ ဂရမ်) ပေါ်တွင် တင်ပါ။",
+      ja: "温かい白米（200g）の上に盛り付けます。"
+    },
+    step3: {
+      en: "Add steamed broccoli and sprinkle sesame seeds on top.",
+      my: "ပြုတ်ထားသော ဘရိုကိုလီထည့်ပြီး နှမ်းစေ့အနည်းငယ် ဖြူးပါ။",
+      ja: "茹でたブロッコリーを添え、ごまをふりかけます。"
+    }
+  },
+  {
+    name: {
+      en: "Quinoa Salmon Salad with Avocado & Lemon Dressing",
+      my: "ထောပတ်သီးနှင့် သံပရာသီးဆော့စ်ပါ ကွီနွာဆယ်လ်မွန်သုပ်",
+      ja: "キヌアとサーモンのアボカドサラダ（レモン風味）"
+    },
+    cal: 620,
+    ing: {
+      en: "Cooked Quinoa, Grilled Salmon fillet, Mixed greens, Avocado, Olive oil",
+      my: "ပြုတ်ပြီးသား ကွီနွာ၊ ကင်ထားသော ဆယ်လ်မွန်ငါး၊ ဟင်းရွက်စုံ၊ ထောပတ်သီး၊ သံလွင်ဆီ",
+      ja: "ゆでキヌア、焼きサーモン、葉物野菜、アボカド、オリーブオイル"
+    },
+    step1: {
+      en: "Toss cooked quinoa with fresh mixed greens and cubed avocado.",
+      my: "ပြုတ်ထားသော ကွီနွာကို လတ်ဆတ်သော ဟင်းရွက်စုံ၊ အတုံးလေးများတုံးထားသော ထောပတ်သီးတို့နှင့် ရောနယ်ပါ။",
+      ja: "ゆでたキヌア、葉物野菜、角切りアボカドを混ぜ合わせます。"
+    },
+    step2: {
+      en: "Top with flaked grilled salmon.",
+      my: "ကင်ထားသော ဆယ်လ်မွန်ငါးသားကို အပေါ်မှ ဖြူးတင်ပါ။",
+      ja: "ほぐした焼きサーモンを上にのせます。"
+    },
+    step3: {
+      en: "Drizzle with extra virgin olive oil and fresh lemon juice.",
+      my: "သံလွင်ဆီစစ်စစ်နှင့် လတ်ဆတ်သော သံပရာရည် ဆမ်း၍ သုံးဆောင်ပါ။",
+      ja: "エキストラバージンオリーブオイルとレモン果汁をかけます。"
+    }
+  },
+  {
+    name: {
+      en: "Beef Bulgogi with Rice and Kimchi",
+      my: "ထမင်းနှင့် ကင်မ်ချီပါ ဘူလ်ဂိုဂီ အမဲသားကြော်",
+      ja: "牛プルコギ・ご飯・キムチセット"
+    },
+    cal: 710,
+    ing: {
+      en: "Marinated Beef slices, Steamed rice, Kimchi, Sesame oil, Spinach",
+      my: "နှပ်ထားသော အမဲသားလွှာ၊ ထမင်းဖြူ၊ ကင်မ်ချီ၊ နှမ်းဆီ၊ ဟင်းနုနွယ်ရွက်",
+      ja: "味付き牛肉スライス、ご飯、キムチ、ごま油、ほうれん草"
+    },
+    step1: {
+      en: "Stir-fry marinated beef slices with onions and sesame oil.",
+      my: "နှပ်ထားသော အမဲသားလွှာများကို ကြက်သွန်နီ၊ နှမ်းဆီတို့နှင့် မွှေးလာသည်အထိ ကြော်ပါ။",
+      ja: "味付き牛肉と玉ねぎをごま油で炒めます。"
+    },
+    step2: {
+      en: "Serve hot over steamed rice alongside traditional kimchi.",
+      my: "ပူပူနွေးနွေး ထမင်းပေါ်တွင် တင်ပြီး ကင်မ်ချီနှင့် တွဲဖက်ပါ။",
+      ja: "温かいご飯にのせ、キムチを添えます。"
+    },
+    step3: {
+      en: "Add seasoned spinach namul on the side.",
+      my: "နှမ်းဆီနယ်ထားသော ဟင်းနုနွယ် နာမူလ်ကို ဘေးတွင် ထည့်ပါ။",
+      ja: "ほうれん草のナムルを添えて完成です。"
+    }
+  }
 ];
 
 const dinnerOptions = [
-  { name: "Beef Steak with Baked Potato & Asparagus", cal: 650, ing: "Sirloin steak (180g), Baked Potato, Butter, Roasted Asparagus", step1: "Pan-fry sirloin steak with garlic and butter for 3-4 mins each side.", step2: "Bake 1 medium potato with a dollop of fresh butter.", step3: "Roast asparagus with olive oil and serve warm." },
-  { name: "Baked Lemon Herb Fish with Sweet Potato", cal: 580, ing: "White fish fillet, Lemon, Herbs, Baked Sweet Potato, Green beans", step1: "Season fish fillet with lemon, garlic, herbs, and olive oil.", step2: "Bake at 200°C for 15 minutes until tender.", step3: "Serve with a roasted sweet potato and steamed green beans." },
-  { name: "Tofu Vegetable Stir-fry with Brown Rice", cal: 530, ing: "Firm Tofu, Bell peppers, Zucchini, Mushrooms, Brown rice, Soy sauce", step1: "Pan-fry cubed firm tofu until golden brown.", step2: "Stir-fry mixed vegetables with garlic and low-sodium soy sauce.", step3: "Serve over a warm bowl of nutrient-rich brown rice." }
+  {
+    name: {
+      en: "Beef Steak with Baked Potato & Asparagus",
+      my: "ဖုတ်ထားသော အာလူးနှင့် ကညွတ်ပါ အမဲသားစတိတ်",
+      ja: "ビーフステーキ・ベイクドポテト・アスパラ添え"
+    },
+    cal: 650,
+    ing: {
+      en: "Sirloin steak (180g), Baked Potato, Butter, Roasted Asparagus",
+      my: "ဆာလွိုင်းအမဲသားစတိတ် (၁၈၀ ဂရမ်)၊ ဖုတ်ထားသော အာလူး၊ ထောပတ်၊ ကင်ထားသော ကညွတ်",
+      ja: "サーロインステーキ（180g）、ベイクドポテト、バター、焼きアスパラ"
+    },
+    step1: {
+      en: "Pan-fry sirloin steak with garlic and butter for 3-4 mins each side.",
+      my: "ဆာလွိုင်းအမဲသားစတိတ်ကို ကြက်သွန်ဖြူ၊ ထောပတ်တို့ဖြင့် တစ်ဖက်လျှင် ၃-၄ မိနစ်စီ ကြော်ပါ။",
+      ja: "にんにくとバターでサーロインステーキを片面3〜4分ずつ焼きます。"
+    },
+    step2: {
+      en: "Bake 1 medium potato with a dollop of fresh butter.",
+      my: "အလတ်စား အာလူး ၁ လုံးကို ဖုတ်ပြီး ထောပတ်အနည်းငယ် ထည့်ပါ။",
+      ja: "中サイズのじゃがいも1個を焼き、バターをのせます。"
+    },
+    step3: {
+      en: "Roast asparagus with olive oil and serve warm.",
+      my: "ကညွတ်ကို သံလွင်ဆီဖြင့် ကင်ပြီး ပူပူနွေးနွေး သုံးဆောင်ပါ။",
+      ja: "アスパラをオリーブオイルで焼き、温かいうちに添えます。"
+    }
+  },
+  {
+    name: {
+      en: "Baked Lemon Herb Fish with Sweet Potato",
+      my: "ကန်စွန်းဥပါ သံပရာသီးနှင့် ဟင်းခတ်မွှေး ငါးဖုတ်",
+      ja: "レモンハーブ焼き魚・さつまいも添え"
+    },
+    cal: 580,
+    ing: {
+      en: "White fish fillet, Lemon, Herbs, Baked Sweet Potato, Green beans",
+      my: "ငါးဖြူအသားလွှာ၊ သံပရာသီး၊ ဟင်းခတ်အမွှေးအကြိုင်၊ ဖုတ်ထားသော ကန်စွန်းဥ၊ ပဲတောင့်ရှည်",
+      ja: "白身魚の切り身、レモン、ハーブ、焼きさつまいも、いんげん"
+    },
+    step1: {
+      en: "Season fish fillet with lemon, garlic, herbs, and olive oil.",
+      my: "ငါးအသားလွှာကို သံပရာရည်၊ ကြက်သွန်ဖြူ၊ ဟင်းခတ်အမွှေးအကြိုင်၊ သံလွင်ဆီတို့ဖြင့် နယ်ပါ။",
+      ja: "白身魚にレモン、にんにく、ハーブ、オリーブオイルで下味をつけます。"
+    },
+    step2: {
+      en: "Bake at 200°C for 15 minutes until tender.",
+      my: "၂၀၀°C ဖြင့် ၁၅ မိနစ်ခန့် အသားနူးလာသည်အထိ ဖုတ်ပါ။",
+      ja: "200℃のオーブンで15分ほど、火が通るまで焼きます。"
+    },
+    step3: {
+      en: "Serve with a roasted sweet potato and steamed green beans.",
+      my: "ဖုတ်ထားသော ကန်စွန်းဥ၊ ပြုတ်ထားသော ပဲတောင့်ရှည်တို့နှင့် တွဲဖက်သုံးဆောင်ပါ။",
+      ja: "焼きさつまいもと茹でたいんげんを添えます。"
+    }
+  },
+  {
+    name: {
+      en: "Tofu Vegetable Stir-fry with Brown Rice",
+      my: "ဆန်လုံးညိုထမင်းနှင့် ပဲပြားဟင်းရွက်ကြော်",
+      ja: "豆腐と野菜の炒め物・玄米添え"
+    },
+    cal: 530,
+    ing: {
+      en: "Firm Tofu, Bell peppers, Zucchini, Mushrooms, Brown rice, Soy sauce",
+      my: "ပဲပြားတောင့်၊ ငရုတ်ပွ၊ ဇုကီနီ၊ မှို၊ ဆန်လုံးညိုထမင်း၊ ပဲငံပြာရည်",
+      ja: "木綿豆腐、パプリカ、ズッキーニ、きのこ類、玄米、醤油"
+    },
+    step1: {
+      en: "Pan-fry cubed firm tofu until golden brown.",
+      my: "အတုံးလေးများတုံးထားသော ပဲပြားကို ရွှေညိုရောင်သန်းလာသည်အထိ ကြော်ပါ။",
+      ja: "角切りにした木綿豆腐をきつね色になるまで焼きます。"
+    },
+    step2: {
+      en: "Stir-fry mixed vegetables with garlic and low-sodium soy sauce.",
+      my: "ဟင်းရွက်စုံကို ကြက်သွန်ဖြူ၊ ပဲငံပြာရည်အပျော့စားတို့ဖြင့် ကြော်ပါ။",
+      ja: "野菜ミックスをにんにくと減塩醤油で炒めます。"
+    },
+    step3: {
+      en: "Serve over a warm bowl of nutrient-rich brown rice.",
+      my: "အာဟာရပြည့်ဝသော ဆန်လုံးညိုထမင်းပူပူပေါ်တွင် တင်၍ သုံးဆောင်ပါ။",
+      ja: "栄養豊富な温かい玄米と一緒に盛り付けます。"
+    }
+  }
 ];
 
 let currentBfIndex = 0;
@@ -202,15 +465,6 @@ let waterCount = 0;
 let workoutCompletedCount = 0;
 let workoutHistorySavedForCurrentRun = false;
 let workoutResetTimer = null;
-
-// --- Helper Functions ---
-function getElement(id) {
-  return document.getElementById(id);
-}
-
-function formatDateTime(date = new Date()) {
-  return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`;
-}
 
 // --- Load History from Firebase Realtime Database filtered by currentUser UID ---
 function initHistoryListener() {
@@ -355,36 +609,44 @@ function calculateMetrics() {
   });
 }
 
+// --- Render Today's Recommended Meals ---
+function renderCurrentMeals(lang = getCurrentLang()) {
+  const mealConfigs = [
+    { prefix: 'bf', meal: breakfastOptions[currentBfIndex] },
+    { prefix: 'lu', meal: lunchOptions[currentLuIndex] },
+    { prefix: 'dn', meal: dinnerOptions[currentDnIndex] }
+  ];
+
+  const ingPrefix = lang === 'my' ? 'ပါဝင်ပစ္စည်းများ' : lang === 'ja' ? '材料' : 'Ingredients';
+  const stepLabel = lang === 'my' ? 'အဆင့်' : lang === 'ja' ? 'ステップ' : 'Step';
+
+  mealConfigs.forEach(({ prefix, meal }) => {
+    const nameEl = getElement(`${prefix}Name`);
+    const calEl = getElement(`${prefix}Cal`);
+    const ingEl = getElement(`${prefix}Ing`);
+    const s1El = getElement(`${prefix}Step1`);
+    const s2El = getElement(`${prefix}Step2`);
+    const s3El = getElement(`${prefix}Step3`);
+
+    if (nameEl) nameEl.textContent = getMealText(meal.name, lang);
+    if (calEl) calEl.textContent = `${meal.cal} kcal`;
+    if (ingEl) ingEl.textContent = `${ingPrefix}: ${getMealText(meal.ing, lang)}`;
+    if (s1El) s1El.innerHTML = `• <strong>${stepLabel} 1:</strong> ${getMealText(meal.step1, lang)}`;
+    if (s2El) s2El.innerHTML = `• <strong>${stepLabel} 2:</strong> ${getMealText(meal.step2, lang)}`;
+    if (s3El) s3El.innerHTML = `• <strong>${stepLabel} 3:</strong> ${getMealText(meal.step3, lang)}`;
+  });
+}
+
 // --- Meal Swapping ---
 function swapMeal(type) {
   if (type === 'breakfast') {
     currentBfIndex = (currentBfIndex + 1) % breakfastOptions.length;
-    const meal = breakfastOptions[currentBfIndex];
-    getElement('bfName').textContent = meal.name;
-    getElement('bfCal').textContent = `${meal.cal} kcal`;
-    getElement('bfIng').textContent = `Ingredients: ${meal.ing}`;
-    getElement('bfStep1').innerHTML = `• <strong>Step 1:</strong> ${meal.step1}`;
-    getElement('bfStep2').innerHTML = `• <strong>Step 2:</strong> ${meal.step2}`;
-    getElement('bfStep3').innerHTML = `• <strong>Step 3:</strong> ${meal.step3}`;
   } else if (type === 'lunch') {
     currentLuIndex = (currentLuIndex + 1) % lunchOptions.length;
-    const meal = lunchOptions[currentLuIndex];
-    getElement('luName').textContent = meal.name;
-    getElement('luCal').textContent = `${meal.cal} kcal`;
-    getElement('luIng').textContent = `Ingredients: ${meal.ing}`;
-    getElement('luStep1').innerHTML = `• <strong>Step 1:</strong> ${meal.step1}`;
-    getElement('luStep2').innerHTML = `• <strong>Step 2:</strong> ${meal.step2}`;
-    getElement('luStep3').innerHTML = `• <strong>Step 3:</strong> ${meal.step3}`;
   } else if (type === 'dinner') {
     currentDnIndex = (currentDnIndex + 1) % dinnerOptions.length;
-    const meal = dinnerOptions[currentDnIndex];
-    getElement('dnName').textContent = meal.name;
-    getElement('dnCal').textContent = `${meal.cal} kcal`;
-    getElement('dnIng').textContent = `Ingredients: ${meal.ing}`;
-    getElement('dnStep1').innerHTML = `• <strong>Step 1:</strong> ${meal.step1}`;
-    getElement('dnStep2').innerHTML = `• <strong>Step 2:</strong> ${meal.step2}`;
-    getElement('dnStep3').innerHTML = `• <strong>Step 3:</strong> ${meal.step3}`;
   }
+  renderCurrentMeals();
 }
 
 // --- Recipe Toggle ---
@@ -405,37 +667,57 @@ function switchMealTab(tabName) {
   const contentMonth = getElement('contentMonth');
 
   [tabToday, tabWeek, tabMonth].forEach(tab => {
-    tab.className = "pb-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 whitespace-nowrap cursor-pointer transition";
+    if (tab) {
+      tab.className = "pb-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 whitespace-nowrap cursor-pointer transition";
+    }
   });
   [contentToday, contentWeek, contentMonth].forEach(content => {
-    content.classList.add('hidden');
+    if (content) content.classList.add('hidden');
   });
 
   if (tabName === 'today') {
-    tabToday.className = "pb-2 border-b-2 border-emerald-600 text-emerald-600 whitespace-nowrap cursor-pointer";
-    contentToday.classList.remove('hidden');
+    if (tabToday) tabToday.className = "pb-2 border-b-2 border-emerald-600 text-emerald-600 whitespace-nowrap cursor-pointer";
+    if (contentToday) contentToday.classList.remove('hidden');
+    renderCurrentMeals();
   } else if (tabName === 'week') {
-    tabWeek.className = "pb-2 border-b-2 border-emerald-600 text-emerald-600 whitespace-nowrap cursor-pointer";
-    contentWeek.classList.remove('hidden');
+    if (tabWeek) tabWeek.className = "pb-2 border-b-2 border-emerald-600 text-emerald-600 whitespace-nowrap cursor-pointer";
+    if (contentWeek) contentWeek.classList.remove('hidden');
     renderWeekPlan();
   } else if (tabName === 'month') {
-    tabMonth.className = "pb-2 border-b-2 border-emerald-600 text-emerald-600 whitespace-nowrap cursor-pointer";
-    contentMonth.classList.remove('hidden');
+    if (tabMonth) tabMonth.className = "pb-2 border-b-2 border-emerald-600 text-emerald-600 whitespace-nowrap cursor-pointer";
+    if (contentMonth) contentMonth.classList.remove('hidden');
     renderMonthPlan();
   }
 }
 
 // --- Render 7-Day Plan ---
-function renderWeekPlan() {
+function renderWeekPlan(forceRender = false) {
   const container = getElement('weekGridContainer');
-  if (container.children.length > 0) return;
+  if (!container) return;
+  if (!forceRender && container.children.length > 0) return;
+  container.innerHTML = "";
 
-  const days = ["Day 1 (Monday)", "Day 2 (Tuesday)", "Day 3 (Wednesday)", "Day 4 (Thursday)", "Day 5 (Friday)", "Day 6 (Saturday)", "Day 7 (Sunday)"];
+  const lang = getCurrentLang();
+  const days = lang === 'my'
+    ? ["နေ့ ၁ (တနင်္လာ)", "နေ့ ၂ (အင်္ဂါ)", "နေ့ ၃ (ဗုဒ္ဓဟူး)", "နေ့ ၄ (ကြာသပတေး)", "နေ့ ၅ (သောကြာ)", "နေ့ ၆ (စနေ)", "နေ့ ၇ (တနင်္ဂနွေ)"]
+    : lang === 'ja'
+    ? ["1日目（月曜）", "2日目（火曜）", "3日目（水曜）", "4日目（木曜）", "5日目（金曜）", "6日目（土曜）", "7日目（日曜）"]
+    : ["Day 1 (Monday)", "Day 2 (Tuesday)", "Day 3 (Wednesday)", "Day 4 (Thursday)", "Day 5 (Friday)", "Day 6 (Saturday)", "Day 7 (Sunday)"];
+
+  const lblBf = lang === 'my' ? 'နံနက်စာ' : lang === 'ja' ? '朝食' : 'Breakfast';
+  const lblLu = lang === 'my' ? 'နေ့လယ်စာ' : lang === 'ja' ? '昼食' : 'Lunch';
+  const lblDn = lang === 'my' ? 'ညစာ' : lang === 'ja' ? '夕食' : 'Dinner';
+  const btnTxt = lang === 'my' ? 'အသေးစိတ်ကြည့်ရန်' : lang === 'ja' ? '詳細を見る' : 'View Details';
+
   days.forEach((day, idx) => {
     const bf = breakfastOptions[idx % breakfastOptions.length];
     const lu = lunchOptions[idx % lunchOptions.length];
     const dn = dinnerOptions[idx % dinnerOptions.length];
     const totalCal = bf.cal + lu.cal + dn.cal;
+
+    const bfName = getMealText(bf.name, lang);
+    const luName = getMealText(lu.name, lang);
+    const dnName = getMealText(dn.name, lang);
 
     const card = document.createElement('div');
     card.className = "bg-gray-50 dark:bg-gray-700/40 p-4 rounded-xl border border-gray-100 dark:border-gray-600 space-y-2 shadow-sm";
@@ -444,19 +726,26 @@ function renderWeekPlan() {
         <span>${day}</span>
         <span class="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded">${totalCal} kcal</span>
       </div>
-      <p class="text-gray-500 dark:text-gray-300"><strong>Breakfast:</strong> ${bf.name}</p>
-      <p class="text-gray-500 dark:text-gray-300"><strong>Lunch:</strong> ${lu.name}</p>
-      <p class="text-gray-500 dark:text-gray-300"><strong>Dinner:</strong> ${dn.name}</p>
-      <button onclick="openModal('${day}', '${bf.name}', '${lu.name}', '${dn.name}', ${totalCal})" class="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">View Details</button>
+      <p class="text-gray-500 dark:text-gray-300"><strong>${lblBf}:</strong> ${bfName}</p>
+      <p class="text-gray-500 dark:text-gray-300"><strong>${lblLu}:</strong> ${luName}</p>
+      <p class="text-gray-500 dark:text-gray-300"><strong>${lblDn}:</strong> ${dnName}</p>
+      <button type="button" class="view-week-btn w-full mt-2 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">${btnTxt}</button>
     `;
+    card.querySelector('.view-week-btn').onclick = () => openModal(day, bfName, luName, dnName, totalCal, bf, lu, dn);
     container.appendChild(card);
   });
 }
 
 // --- Render 30-Day Plan ---
-function renderMonthPlan() {
+function renderMonthPlan(forceRender = false) {
   const container = getElement('monthlyGridContainer');
-  if (container.children.length > 0) return;
+  if (!container) return;
+  if (!forceRender && container.children.length > 0) return;
+  container.innerHTML = "";
+
+  const lang = getCurrentLang();
+  const dayPrefix = lang === 'my' ? 'နေ့' : lang === 'ja' ? '日目' : 'Day';
+  const clickHint = lang === 'my' ? 'ချက်ပြုတ်နည်းကြည့်ရန် နှိပ်ပါ' : lang === 'ja' ? 'クリックしてレシピを表示' : 'Click for recipe';
 
   for (let i = 1; i <= 30; i++) {
     const bf = breakfastOptions[i % breakfastOptions.length];
@@ -464,51 +753,63 @@ function renderMonthPlan() {
     const dn = dinnerOptions[i % dinnerOptions.length];
     const totalCal = bf.cal + lu.cal + dn.cal;
 
+    const dayLabel = lang === 'ja' ? `${i}${dayPrefix}` : `${dayPrefix} ${i}`;
+    const bfName = getMealText(bf.name, lang);
+    const luName = getMealText(lu.name, lang);
+    const dnName = getMealText(dn.name, lang);
+
     const card = document.createElement('div');
     card.className = "bg-gray-50 dark:bg-gray-700/40 p-3 rounded-xl border border-gray-100 dark:border-gray-600 flex flex-col justify-between space-y-2 shadow-sm cursor-pointer hover:border-emerald-500 transition";
     card.innerHTML = `
       <div>
         <div class="flex justify-between items-center font-bold text-gray-800 dark:text-white text-xs">
-          <span>Day ${i}</span>
+          <span>${dayLabel}</span>
           <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">${totalCal} kcal</span>
         </div>
-        <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">🍳 ${bf.name}</p>
+        <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">🍳 ${bfName}</p>
       </div>
-      <span class="text-[10px] text-center text-emerald-600 dark:text-emerald-400 font-medium underline">Click for recipe</span>
+      <span class="text-[10px] text-center text-emerald-600 dark:text-emerald-400 font-medium underline">${clickHint}</span>
     `;
-    card.onclick = () => openModal(`Day ${i} Plan`, bf.name, lu.name, dn.name, totalCal, bf, lu, dn);
+    card.onclick = () => openModal(`${dayLabel} Plan`, bfName, luName, dnName, totalCal, bf, lu, dn);
     container.appendChild(card);
   }
 }
 
 // --- Modal Management ---
-window.openModal = function(title, bfName, luName, dnName, totalCal, bf = null, lu = null, dn = null) {
-  getElement('mealModalTitle').textContent = title;
+function openModal(title, bfName, luName, dnName, totalCal, bf = null, lu = null, dn = null) {
+  const lang = getCurrentLang();
+  const totalLabel = lang === 'my' ? 'ခန့်မှန်း စုစုပေါင်း ကယ်လိုရီ' : lang === 'ja' ? '推定合計カロリー' : 'Total Estimated Calories';
+  const ingLabel = lang === 'my' ? 'ပါဝင်ပစ္စည်းများ' : lang === 'ja' ? '材料' : 'Ingredients';
+  const fallbackIng = lang === 'my' ? 'ကျန်းမာရေးနှင့်ညီညွတ်သော ပါဝင်ပစ္စည်းများ' : lang === 'ja' ? 'バランスの取れた食材' : 'Standard healthy ingredients';
+
+  if (getElement('mealModalTitle')) getElement('mealModalTitle').textContent = title;
   const body = getElement('mealModalBody');
-  body.innerHTML = `
-    <div class="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-1">
-      <p class="font-bold text-emerald-800 dark:text-emerald-300">Total Estimated Calories: ${totalCal} kcal</p>
-    </div>
-    <div class="space-y-3 pt-2">
-      <div class="p-3 bg-gray-50 dark:bg-gray-700/40 rounded-xl border dark:border-gray-600 space-y-1">
-        <p class="font-bold text-gray-800 dark:text-white">🌅 Breakfast: ${bfName}</p>
-        <p class="text-gray-500 dark:text-gray-400">Ingredients: ${bf ? bf.ing : 'Standard healthy ingredients'}</p>
+  if (body) {
+    body.innerHTML = `
+      <div class="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-1">
+        <p class="font-bold text-emerald-800 dark:text-emerald-300">${totalLabel}: ${totalCal} kcal</p>
       </div>
-      <div class="p-3 bg-gray-50 dark:bg-gray-700/40 rounded-xl border dark:border-gray-600 space-y-1">
-        <p class="font-bold text-gray-800 dark:text-white">☀️ Lunch: ${luName}</p>
-        <p class="text-gray-500 dark:text-gray-400">Ingredients: ${lu ? lu.ing : 'Balanced proteins and carbs'}</p>
+      <div class="space-y-3 pt-2">
+        <div class="p-3 bg-gray-50 dark:bg-gray-700/40 rounded-xl border dark:border-gray-600 space-y-1">
+          <p class="font-bold text-gray-800 dark:text-white">🌅 ${lang === 'my' ? 'နံနက်စာ' : lang === 'ja' ? '朝食' : 'Breakfast'}: ${bfName}</p>
+          <p class="text-gray-500 dark:text-gray-400">${ingLabel}: ${bf ? getMealText(bf.ing, lang) : fallbackIng}</p>
+        </div>
+        <div class="p-3 bg-gray-50 dark:bg-gray-700/40 rounded-xl border dark:border-gray-600 space-y-1">
+          <p class="font-bold text-gray-800 dark:text-white">☀️ ${lang === 'my' ? 'နေ့လယ်စာ' : lang === 'ja' ? '昼食' : 'Lunch'}: ${luName}</p>
+          <p class="text-gray-500 dark:text-gray-400">${ingLabel}: ${lu ? getMealText(lu.ing, lang) : fallbackIng}</p>
+        </div>
+        <div class="p-3 bg-gray-50 dark:bg-gray-700/40 rounded-xl border dark:border-gray-600 space-y-1">
+          <p class="font-bold text-gray-800 dark:text-white">🌙 ${lang === 'my' ? 'ညစာ' : lang === 'ja' ? '夕食' : 'Dinner'}: ${dnName}</p>
+          <p class="text-gray-500 dark:text-gray-400">${ingLabel}: ${dn ? getMealText(dn.ing, lang) : fallbackIng}</p>
+        </div>
       </div>
-      <div class="p-3 bg-gray-50 dark:bg-gray-700/40 rounded-xl border dark:border-gray-600 space-y-1">
-        <p class="font-bold text-gray-800 dark:text-white">🌙 Dinner: ${dnName}</p>
-        <p class="text-gray-500 dark:text-gray-400">Ingredients: ${dn ? dn.ing : 'Lean proteins and vegetables'}</p>
-      </div>
-    </div>
-  `;
-  getElement('mealModal').classList.remove('hidden');
+    `;
+  }
+  if (getElement('mealModal')) getElement('mealModal').classList.remove('hidden');
 }
 
 function closeMealModal() {
-  getElement('mealModal').classList.add('hidden');
+  if (getElement('mealModal')) getElement('mealModal').classList.add('hidden');
 }
 
 // --- Water Tracker ---
@@ -526,17 +827,17 @@ function initWaterTracker() {
     };
     container.appendChild(glass);
   }
-  getElement('waterConsumedCount').textContent = waterCount;
+  if (getElement('waterConsumedCount')) getElement('waterConsumedCount').textContent = waterCount;
 
   if (waterCount >= 10) {
-    getElement('waterAlert').textContent = "🎉 Daily target achieved!";
+    if (getElement('waterAlert')) getElement('waterAlert').textContent = "🎉 Daily target achieved!";
     setTimeout(() => {
       if (waterCount >= 10) {
         waterCount = 0;
         updateWaterDisplay();
       }
     }, 3000);
-  } else {
+  } else if (getElement('waterAlert')) {
     getElement('waterAlert').textContent = "";
   }
 }
@@ -620,24 +921,24 @@ function saveWorkoutHistory(exercisesList) {
 
 // --- Workout Routine ---
 function updateWorkoutProgress() {
-  const chk1 = getElement('chkEx1').checked;
-  const chk2 = getElement('chkEx2').checked;
-  const chk3 = getElement('chkEx3').checked;
+  const chk1 = getElement('chkEx1')?.checked || false;
+  const chk2 = getElement('chkEx2')?.checked || false;
+  const chk3 = getElement('chkEx3')?.checked || false;
 
   workoutCompletedCount = (chk1 ? 1 : 0) + (chk2 ? 1 : 0) + (chk3 ? 1 : 0);
-  getElement('workoutProgressText').textContent = `${workoutCompletedCount} / 3 Completed`;
-  getElement('workoutProgressBar').style.width = `${(workoutCompletedCount / 3) * 100}%`;
+  if (getElement('workoutProgressText')) getElement('workoutProgressText').textContent = `${workoutCompletedCount} / 3 Completed`;
+  if (getElement('workoutProgressBar')) getElement('workoutProgressBar').style.width = `${(workoutCompletedCount / 3) * 100}%`;
 
-  getElement('exBadge1').classList.toggle('hidden', !chk1);
-  getElement('exBadge2').classList.toggle('hidden', !chk2);
-  getElement('exBadge3').classList.toggle('hidden', !chk3);
+  if (getElement('exBadge1')) getElement('exBadge1').classList.toggle('hidden', !chk1);
+  if (getElement('exBadge2')) getElement('exBadge2').classList.toggle('hidden', !chk2);
+  if (getElement('exBadge3')) getElement('exBadge3').classList.toggle('hidden', !chk3);
 
   if (workoutCompletedCount < 3) {
     workoutHistorySavedForCurrentRun = false;
   }
 
   if (workoutCompletedCount === 3) {
-    getElement('workoutAlert').textContent = "🎉 Awesome! Today's workout routine is fully completed!";
+    if (getElement('workoutAlert')) getElement('workoutAlert').textContent = "🎉 Awesome! Today's workout routine is fully completed!";
 
     if (!workoutHistorySavedForCurrentRun) {
       workoutHistorySavedForCurrentRun = true;
@@ -657,7 +958,7 @@ function updateWorkoutProgress() {
         resetWorkout();
       }
     }, 3000);
-  } else {
+  } else if (getElement('workoutAlert')) {
     getElement('workoutAlert').textContent = "";
   }
 }
@@ -668,9 +969,9 @@ function resetWorkout() {
     workoutResetTimer = null;
   }
   workoutHistorySavedForCurrentRun = false;
-  getElement('chkEx1').checked = false;
-  getElement('chkEx2').checked = false;
-  getElement('chkEx3').checked = false;
+  if (getElement('chkEx1')) getElement('chkEx1').checked = false;
+  if (getElement('chkEx2')) getElement('chkEx2').checked = false;
+  if (getElement('chkEx3')) getElement('chkEx3').checked = false;
   updateWorkoutProgress();
 }
 
@@ -686,12 +987,12 @@ function swapWorkout() {
   const r2 = workouts[Math.floor(Math.random() * workouts.length)];
   const r3 = workouts[Math.floor(Math.random() * workouts.length)];
 
-  getElement('exName1').textContent = r1.name;
-  getElement('exDesc1').textContent = r1.desc;
-  getElement('exName2').textContent = r2.name;
-  getElement('exDesc2').textContent = r2.desc;
-  getElement('exName3').textContent = r3.name;
-  getElement('exDesc3').textContent = r3.desc;
+  if (getElement('exName1')) getElement('exName1').textContent = r1.name;
+  if (getElement('exDesc1')) getElement('exDesc1').textContent = r1.desc;
+  if (getElement('exName2')) getElement('exName2').textContent = r2.name;
+  if (getElement('exDesc2')) getElement('exDesc2').textContent = r2.desc;
+  if (getElement('exName3')) getElement('exName3').textContent = r3.name;
+  if (getElement('exDesc3')) getElement('exDesc3').textContent = r3.desc;
 
   resetWorkout();
 }
@@ -701,115 +1002,171 @@ function toggleDarkMode() {
   const html = document.documentElement;
   html.classList.toggle('dark');
   const isDark = html.classList.contains('dark');
-  getElement('themeIcon').textContent = isDark ? "☀️" : "🌙";
-  const lang = getElement('langSelect').value;
-  getElement('themeText').textContent = isDark
-    ? (lang === 'my' ? "အလင်းစနစ်" : lang === 'ja' ? "ライトモード" : "Light Mode")
-    : (lang === 'my' ? "အမှောင်စနစ်" : lang === 'ja' ? "ダークモード" : "Dark Mode");
+  if (getElement('themeIcon')) getElement('themeIcon').textContent = isDark ? "☀️" : "🌙";
+  const lang = getCurrentLang();
+  if (getElement('themeText')) {
+    getElement('themeText').textContent = isDark
+      ? (lang === 'my' ? "အလင်းစနစ်" : lang === 'ja' ? "ライトモード" : "Light Mode")
+      : (lang === 'my' ? "အမှောင်စနစ်" : lang === 'ja' ? "ダークモード" : "Dark Mode");
+  }
+}
+
+// --- Refresh All Meal Views in Selected Language ---
+function refreshMealTranslations(lang = getCurrentLang()) {
+  renderCurrentMeals(lang);
+  if (getElement('weekGridContainer')?.children.length > 0) {
+    renderWeekPlan(true);
+  }
+  if (getElement('monthlyGridContainer')?.children.length > 0) {
+    renderMonthPlan(true);
+  }
 }
 
 // --- Language Switcher ---
 function changeLanguage() {
-  const lang = getElement('langSelect').value;
+  const lang = getCurrentLang();
   const t = translations[lang];
   if (!t) return;
 
-  getElement('themeText').textContent = document.documentElement.classList.contains('dark')
+  const setText = (id, val) => {
+    const el = getElement(id);
+    if (el && val !== undefined) el.textContent = val;
+  };
+
+  setText('themeText', document.documentElement.classList.contains('dark')
     ? (lang === 'my' ? "အလင်းစနစ်" : lang === 'ja' ? "ライトモード" : "Light Mode")
-    : t.themeText;
-  getElement('txtBodyMetrics').textContent = t.bodyMetrics;
-  getElement('lblGender').textContent = t.lblGender;
-  getElement('lblWeight').textContent = t.lblWeight;
-  getElement('lblHeight').textContent = t.lblHeight;
-  getElement('lblAge').textContent = t.lblAge;
-  getElement('lblActivity').textContent = t.lblActivity;
-  getElement('lblGoal').textContent = t.lblGoal;
-  getElement('btnCalculate').textContent = t.btnCalculate;
-  getElement('lblBmi').textContent = t.lblBmi;
-  getElement('lblTargetCal').textContent = t.lblTargetCal;
-  getElement('lblIdealWeight').textContent = t.lblIdealWeight;
-  getElement('lblIdealSub').textContent = t.lblIdealSub;
-  getElement('tabToday').textContent = t.tabToday;
-  getElement('tabWeek').textContent = t.tabWeek;
-  getElement('tabMonth').textContent = t.tabMonth;
-  getElement('lblBreakfastTitle').textContent = t.lblBreakfastTitle;
-  getElement('lblLunchTitle').textContent = t.lblLunchTitle;
-  getElement('lblDinnerTitle').textContent = t.lblDinnerTitle;
-  getElement('lblRecipeHeader').textContent = t.lblRecipeHeader;
-  getElement('lblRecipeHeader2').textContent = t.lblRecipeHeader;
-  getElement('lblRecipeHeader3').textContent = t.lblRecipeHeader;
-  getElement('btnSwapBf').textContent = t.btnSwapBf;
-  getElement('btnSwapLu').textContent = t.btnSwapLu;
-  getElement('btnSwapDn').textContent = t.btnSwapDn;
-  getElement('btnToggleBfRecipe').textContent = t.btnViewRecipe;
-  getElement('btnToggleLuRecipe').textContent = t.btnViewRecipe;
-  getElement('btnToggleDnRecipe').textContent = t.btnViewRecipe;
-  getElement('txtWeekDesc').textContent = t.txtWeekDesc;
-  getElement('txtMonthDesc').textContent = t.txtMonthDesc;
-  getElement('txtWaterTracker').textContent = t.txtWaterTracker;
-  getElement('btnResetWater').textContent = t.btnResetWater;
-  getElement('txtWaterDesc').textContent = t.txtWaterDesc;
-  getElement('txtGlassesTotal').textContent = t.txtGlassesTotal;
-  getElement('txtSleepTracker').textContent = t.txtSleepTracker;
-  getElement('txtSleepTargetBadge').textContent = t.txtSleepTargetBadge;
-  getElement('lblSleepInput').textContent = t.lblSleepInput;
-  getElement('btnSaveSleep').textContent = t.btnSaveSleep;
-  getElement('txtWorkout').textContent = t.txtWorkout;
-  getElement('btnResetWorkout').textContent = t.btnResetWorkout;
-  getElement('btnSwapWorkout').textContent = t.btnSwapWorkout;
-  getElement('lblWorkoutProgress').textContent = t.lblWorkoutProgress;
-  getElement('txtHistory').textContent = t.txtHistory;
-  getElement('btnClearHistory').textContent = t.btnClearHistory;
-  getElement('thDateTime').textContent = t.thDateTime;
-  getElement('thType').textContent = t.thType;
-  getElement('thDetails').textContent = t.thDetails;
-  getElement('thBmi').textContent = t.thBmi;
-  getElement('thCalories').textContent = t.thCalories;
-  getElement('thGoal').textContent = t.thGoal;
-  getElement('mealModalTitle').textContent = t.modalTitle;
-  getElement('btnCloseModalBottom').textContent = t.btnClose;
+    : t.themeText);
+  setText('txtBodyMetrics', t.bodyMetrics);
+  setText('lblGender', t.lblGender);
+  setText('lblWeight', t.lblWeight);
+  setText('lblHeight', t.lblHeight);
+  setText('lblAge', t.lblAge);
+  setText('lblActivity', t.lblActivity);
+  setText('lblGoal', t.lblGoal);
+  setText('btnCalculate', t.btnCalculate);
+  setText('lblBmi', t.lblBmi);
+  setText('lblTargetCal', t.lblTargetCal);
+  setText('lblIdealWeight', t.lblIdealWeight);
+  setText('lblIdealSub', t.lblIdealSub);
+  setText('tabToday', t.tabToday);
+  setText('tabWeek', t.tabWeek);
+  setText('tabMonth', t.tabMonth);
+  setText('lblBreakfastTitle', t.lblBreakfastTitle);
+  setText('lblLunchTitle', t.lblLunchTitle);
+  setText('lblDinnerTitle', t.lblDinnerTitle);
+  setText('lblRecipeHeader', t.lblRecipeHeader);
+  setText('lblRecipeHeader2', t.lblRecipeHeader);
+  setText('lblRecipeHeader3', t.lblRecipeHeader);
+  setText('btnSwapBf', t.btnSwapBf);
+  setText('btnSwapLu', t.btnSwapLu);
+  setText('btnSwapDn', t.btnSwapDn);
+  setText('txtWeekDesc', t.txtWeekDesc);
+  setText('txtMonthDesc', t.txtMonthDesc);
+  setText('txtWaterTracker', t.txtWaterTracker);
+  setText('btnResetWater', t.btnResetWater);
+  setText('txtWaterDesc', t.txtWaterDesc);
+  setText('txtGlassesTotal', t.txtGlassesTotal);
+  setText('txtSleepTracker', t.txtSleepTracker);
+  setText('txtSleepTargetBadge', t.txtSleepTargetBadge);
+  setText('lblSleepInput', t.lblSleepInput);
+  setText('btnSaveSleep', t.btnSaveSleep);
+  setText('txtWorkout', t.txtWorkout);
+  setText('btnResetWorkout', t.btnResetWorkout);
+  setText('btnSwapWorkout', t.btnSwapWorkout);
+  setText('lblWorkoutProgress', t.lblWorkoutProgress);
+  setText('txtHistory', t.txtHistory);
+  setText('btnClearHistory', t.btnClearHistory);
+  setText('thDateTime', t.thDateTime);
+  setText('thType', t.thType);
+  setText('thDetails', t.thDetails);
+  setText('thBmi', t.thBmi);
+  setText('thCalories', t.thCalories);
+  setText('thGoal', t.thGoal);
+  setText('mealModalTitle', t.modalTitle);
+  setText('btnClose', t.btnClose);
+
+  document.querySelectorAll('[id^="btnViewRecipe"]').forEach((btn) => {
+    btn.textContent = t.btnViewRecipe;
+  });
+
+  refreshMealTranslations(lang);
 }
 
-// --- Event Listeners Binding ---
-document.addEventListener('DOMContentLoaded', () => {
-  initHistoryListener();
-  initWaterTracker();
+// --- Expose Functions on Window ---
+Object.assign(window, {
+  calculateMetrics,
+  clearUserHistory,
+  swapMeal,
+  toggleRecipe,
+  switchMealTab,
+  openModal,
+  closeMealModal,
+  resetWater,
+  saveSleep,
+  updateWorkoutProgress,
+  resetWorkout,
+  swapWorkout,
+  toggleDarkMode,
+  changeLanguage
+});
 
+// --- Bind Event Listeners & Initialize App ---
+function bindAllEventListeners() {
+  // Dark Mode & Language
   getElement('btnToggleDarkMode')?.addEventListener('click', toggleDarkMode);
   getElement('langSelect')?.addEventListener('change', changeLanguage);
-  getElement('btnCalculate')?.addEventListener('click', calculateMetrics);
-  getElement('btnClearHistory')?.addEventListener('click', clearUserHistory);
 
+  // Body Metrics Calculate
+  getElement('btnCalculate')?.addEventListener('click', calculateMetrics);
+
+  // Meal Tabs (Today / 7-Day / 30-Day)
   getElement('tabToday')?.addEventListener('click', () => switchMealTab('today'));
   getElement('tabWeek')?.addEventListener('click', () => switchMealTab('week'));
   getElement('tabMonth')?.addEventListener('click', () => switchMealTab('month'));
 
+  // Meal Swap Buttons
   getElement('btnSwapBf')?.addEventListener('click', () => swapMeal('breakfast'));
   getElement('btnSwapLu')?.addEventListener('click', () => swapMeal('lunch'));
   getElement('btnSwapDn')?.addEventListener('click', () => swapMeal('dinner'));
 
+  // Recipe Toggle Buttons
   getElement('btnToggleBfRecipe')?.addEventListener('click', () => toggleRecipe('bfRecipe'));
   getElement('btnToggleLuRecipe')?.addEventListener('click', () => toggleRecipe('luRecipe'));
   getElement('btnToggleDnRecipe')?.addEventListener('click', () => toggleRecipe('dnRecipe'));
 
+  // Modal Close Buttons
+  getElement('btnCloseModal')?.addEventListener('click', closeMealModal);
+  getElement('btnCloseModalBottom')?.addEventListener('click', closeMealModal);
+
+  // Water Tracker
   getElement('btnResetWater')?.addEventListener('click', resetWater);
+
+  // Sleep Tracker
   getElement('btnSaveSleep')?.addEventListener('click', saveSleep);
 
+  // Workout Routine
+  getElement('btnResetWorkout')?.addEventListener('click', resetWorkout);
+  getElement('btnSwapWorkout')?.addEventListener('click', swapWorkout);
   getElement('chkEx1')?.addEventListener('change', updateWorkoutProgress);
   getElement('chkEx2')?.addEventListener('change', updateWorkoutProgress);
   getElement('chkEx3')?.addEventListener('change', updateWorkoutProgress);
-  getElement('btnResetWorkout')?.addEventListener('click', resetWorkout);
-  getElement('btnSwapWorkout')?.addEventListener('click', swapWorkout);
 
-  const btnCloseModalTop = getElement('btnCloseModal') || getElement('btnCloseModalTop');
-  const btnCloseModalBottom = getElement('btnCloseModalBottom');
-  if (btnCloseModalTop) btnCloseModalTop.addEventListener('click', closeMealModal);
-  if (btnCloseModalBottom) btnCloseModalBottom.addEventListener('click', closeMealModal);
-});
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .then((reg) => console.log('Service Worker registered:', reg.scope))
-      .catch((err) => console.error('Service Worker registration failed:', err));
+  // History Clear
+  getElement('btnClearHistory')?.addEventListener('click', clearUserHistory);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    bindAllEventListeners();
+    initHistoryListener();
+    initWaterTracker();
+    updateWorkoutProgress();
+    changeLanguage();
   });
+} else {
+  bindAllEventListeners();
+  initHistoryListener();
+  initWaterTracker();
+  updateWorkoutProgress();
+  changeLanguage();
 }
