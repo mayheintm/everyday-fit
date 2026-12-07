@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Everyday Fit - Meal Plan & Recipes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
+</head>
+<body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300">
+  <div class="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row items-center justify-between bg-white dark:bg-gray-800 p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 gap-4">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">🍽️</span>
+        <div>
+          <h1 id="mealPageTitle" class="text-xl font-bold text-gray-800 dark:text-white tracking-tight">Meal Plan & Recipes</h1>
+          <p id="mealPageSubtitle" class="text-xs text-gray-400">Everyday Fit - Daily, 7-Day & 30-Day Meal Guide</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a href="index.html" id="btnBackDashboard" class="px-3.5 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-sm font-medium rounded-lg transition">
+          ← Dashboard
+        </a>
+
+        <div class="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 bg-gray-50 dark:bg-gray-700/50 px-2.5 py-2 rounded-lg border border-gray-200 dark:border-gray-600">
+          🌐
+          <select id="langSelect" class="bg-transparent font-semibold text-gray-700 dark:text-gray-200 focus:outline-none cursor-pointer">
+            <option value="en" selected>English</option>
+            <option value="my">Myanmar (မြန်မာ)</option>
+            <option value="ja">Japanese (日本語)</option>
+          </select>
+        </div>
+
+        <button id="btnMealDarkMode" type="button" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition cursor-pointer">
+          🌙 Dark Mode
+        </button>
+      </div>
+    </header>
+
+    <!-- Recommended Meals Section -->
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 space-y-4">
+      <div class="flex border-b dark:border-gray-700 gap-6 text-sm font-medium overflow-x-auto pb-1">
+        <button id="tabToday" type="button" class="pb-2 border-b-2 border-emerald-600 text-emerald-600 whitespace-nowrap cursor-pointer">Today's Recommended Meals</button>
+        <button id="tabWeek" type="button" class="pb-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 whitespace-nowrap cursor-pointer transition">📅 7-Day Plan</button>
+        <button id="tabMonth" type="button" class="pb-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 whitespace-nowrap cursor-pointer transition">📅 30-Day Full Monthly Plan</button>
+      </div>
+
+      <!-- Tab Content: Today -->
+      <div id="contentToday" class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <!-- Breakfast -->
+        <div class="bg-gray-50 dark:bg-gray-700/40 p-4 rounded-xl border border-gray-100 dark:border-gray-600 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex justify-between items-center text-xs text-gray-400 mb-2">
+              <span id="lblBreakfastTitle" class="font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wide">Breakfast</span>
+              <span id="bfCal" class="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded font-medium">450 kcal</span>
+            </div>
+            <h4 id="bfName" class="font-bold text-gray-800 dark:text-white text-base"></h4>
+            <p id="bfIng" class="text-xs text-gray-500 dark:text-gray-300 mt-1 leading-relaxed"></p>
+            <div id="bfRecipe" class="hidden mt-3 p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs rounded-xl text-emerald-900 dark:text-emerald-200 space-y-1">
+              <p class="font-bold text-emerald-800 dark:text-emerald-300 lblRecipeHeader">🍳 Full Recipe & Instructions:</p>
+              <p id="bfStep1"></p>
+              <p id="bfStep2"></p>
+              <p id="bfStep3"></p>
+            </div>
+          </div>
+          <div class="mt-4 space-y-2 pt-2">
+            <button id="btnSwapBf" type="button" class="w-full text-xs text-emerald-600 dark:text-emerald-400 border border-emerald-600 dark:border-emerald-500 py-2 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition font-medium cursor-pointer">🔄 Swap Breakfast</button>
+            <button id="btnToggleBfRecipe" type="button" onclick="toggleRecipe('bfRecipe')" class="btnViewRecipe w-full text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded-xl transition shadow-sm cursor-pointer">View Recipe</button>
+          </div>
+        </div>
+
+        <!-- Lunch -->
+        <div class="bg-gray-50 dark:bg-gray-700/40 p-4 rounded-xl border border-gray-100 dark:border-gray-600 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex justify-between items-center text-xs text-gray-400 mb-2">
+              <span id="lblLunchTitle" class="font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wide">Lunch</span>
+              <span id="luCal" class="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded font-medium">680 kcal</span>
+            </div>
+            <h4 id="luName" class="font-bold text-gray-800 dark:text-white text-base"></h4>
+            <p id="luIng" class="text-xs text-gray-500 dark:text-gray-300 mt-1 leading-relaxed"></p>
+            <div id="luRecipe" class="hidden mt-3 p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs rounded-xl text-emerald-900 dark:text-emerald-200 space-y-1">
+              <p class="font-bold text-emerald-800 dark:text-emerald-300 lblRecipeHeader">🍳 Full Recipe & Instructions:</p>
+              <p id="luStep1"></p>
+              <p id="luStep2"></p>
+              <p id="luStep3"></p>
+            </div>
+          </div>
+          <div class="mt-4 space-y-2 pt-2">
+            <button id="btnSwapLu" type="button" class="w-full text-xs text-emerald-600 dark:text-emerald-400 border border-emerald-600 dark:border-emerald-500 py-2 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition font-medium cursor-pointer">🔄 Swap Lunch</button>
+            <button id="btnToggleLuRecipe" type="button" onclick="toggleRecipe('luRecipe')" class="btnViewRecipe w-full text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded-xl transition shadow-sm cursor-pointer">View Recipe</button>
+          </div>
+        </div>
+
+        <!-- Dinner -->
+        <div class="bg-gray-50 dark:bg-gray-700/40 p-4 rounded-xl border border-gray-100 dark:border-gray-600 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex justify-between items-center text-xs text-gray-400 mb-2">
+              <span id="lblDinnerTitle" class="font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wide">Dinner</span>
+              <span id="dnCal" class="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded font-medium">650 kcal</span>
+            </div>
+            <h4 id="dnName" class="font-bold text-gray-800 dark:text-white text-base"></h4>
+            <p id="dnIng" class="text-xs text-gray-500 dark:text-gray-300 mt-1 leading-relaxed"></p>
+            <div id="dnRecipe" class="hidden mt-3 p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs rounded-xl text-emerald-900 dark:text-emerald-200 space-y-1">
+              <p class="font-bold text-emerald-800 dark:text-emerald-300 lblRecipeHeader">🍳 Full Recipe & Instructions:</p>
+              <p id="dnStep1"></p>
+              <p id="dnStep2"></p>
+              <p id="dnStep3"></p>
+            </div>
+          </div>
+          <div class="mt-4 space-y-2 pt-2">
+            <button id="btnSwapDn" type="button" class="w-full text-xs text-emerald-600 dark:text-emerald-400 border border-emerald-600 dark:border-emerald-500 py-2 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition font-medium cursor-pointer">🔄 Swap Dinner</button>
+            <button id="btnToggleDnRecipe" type="button" onclick="toggleRecipe('dnRecipe')" class="btnViewRecipe w-full text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded-xl transition shadow-sm cursor-pointer">View Recipe</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: 7-Day Detailed Plan -->
+      <div id="contentWeek" class="hidden space-y-3 pt-2">
+        <p id="txtWeekDesc" class="text-xs text-gray-500 dark:text-gray-400">Detailed 7-Day Structured Meal Schedule with Full Ingredients & Calories:</p>
+        <div id="weekGridContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-xs"></div>
+      </div>
+
+      <!-- Tab Content: 30-Day Full Monthly Roadmap -->
+      <div id="contentMonth" class="hidden space-y-4 pt-2">
+        <p id="txtMonthDesc" class="text-xs text-gray-500 dark:text-gray-400">Full 30-Day Detailed Monthly Nutritional Plan (Click any day to view full recipes):</p>
+        <div id="monthlyGridContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meal Detail Modal -->
+  <div id="mealModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 w-full max-w-lg rounded-2xl p-6 space-y-4 shadow-2xl border border-gray-100 dark:border-gray-700">
+      <div class="flex justify-between items-center border-b dark:border-gray-700 pb-3">
+        <h4 id="mealModalTitle" class="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-2 text-base">Day Meal Details</h4>
+        <button id="btnCloseModal" type="button" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-lg font-bold cursor-pointer transition">✕</button>
+      </div>
+      <div id="mealModalBody" class="space-y-3 text-xs text-gray-700 dark:text-gray-200 max-h-96 overflow-y-auto pr-1"></div>
+      <button id="btnCloseModalBottom" type="button" class="btnCloseModal w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition shadow-sm cursor-pointer">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        pageTitle: "Meal Plan & Recipes",
+        pageSubtitle: "Everyday Fit - Daily, 7-Day & 30-Day Meal Guide",
+        backDashboard: "← Dashboard",
+        tabToday: "Today's Recommended Meals",
+        tabWeek: "📅 7-Day Plan",
+        tabMonth: "📅 30-Day Full Monthly Plan",
+        lblBreakfastTitle: "Breakfast",
+        lblLunchTitle: "Lunch",
+        lblDinnerTitle: "Dinner",
+        lblRecipeHeader: "🍳 Full Recipe & Instructions:",
+        btnSwapBf: "🔄 Swap Breakfast",
+        btnSwapLu: "🔄 Swap Lunch",
+        btnSwapDn: "🔄 Swap Dinner",
+        btnViewRecipe: "View Recipe",
+        txtWeekDesc: "Detailed 7-Day Structured Meal Schedule with Full Ingredients & Calories:",
+        txtMonthDesc: "Full 30-Day Detailed Monthly Nutritional Plan (Click any day to view full recipes):",
+        modalTitle: "Day Meal Details",
+        btnClose: "Close"
+      },
+      my: {
+        pageTitle: "အစားအစာ အစီအစဉ်နှင့် ချက်ပြုတ်နည်းများ",
+        pageSubtitle: "Everyday Fit - နေ့စဉ်၊ ၇ ရက်နှင့် ရက် ၃၀ စားသောက်မှု လမ်းညွှန်",
+        backDashboard: "← ပင်မစာမျက်နှာသို့",
+        tabToday: "ယနေ့အတွက် အကြံပြုအစားအစာများ",
+        tabWeek: "📅 ၇ ရက်စာ အစီအစဉ်",
+        tabMonth: "📅 ရက်ပေါင်း ၃၀ စာ အစီအစဉ်အပြည့်အစုံ",
+        lblBreakfastTitle: "နံနက်စာ",
+        lblLunchTitle: "နေ့လယ်စာ",
+        lblDinnerTitle: "ညစာ",
+        lblRecipeHeader: "🍳 ပြုလုပ်နည်း အပြည့်အစုံ:",
+        btnSwapBf: "🔄 နံနက်စာ လဲလှယ်မည်",
+        btnSwapLu: "🔄 နေ့လယ်စာ လဲလှယ်မည်",
+        btnSwapDn: "🔄 ညစာ လဲလှယ်မည်",
+        btnViewRecipe: "ချက်ပြုတ်နည်း ကြည့်ရန်",
+        txtWeekDesc: "၇ ရက်စာ စားသောက်မည့် အစီအစဉ် အသေးစိတ်နှင့် ကယ်လိုရီပမာဏများ:",
+        txtMonthDesc: "ရက်ပေါင်း ၃၀ စာ အာဟာရအစီအစဉ် (ချက်ပြုတ်နည်းကြည့်ရန် ရက်ကိုနှိပ်ပါ):",
+        modalTitle: "နေ့အလိုက် အစားအစာ အသေးစိတ်",
+        btnClose: "ပိတ်မည်"
+      },
+      ja: {
+        pageTitle: "食事プラン・レシピ",
+        pageSubtitle: "Everyday Fit - 毎日・7日間・30日間 食事ガイド",
+        backDashboard: "← ダッシュボードへ",
+        tabToday: "本日の推奨メニュー",
+        tabWeek: "📅 7日間プラン",
+        tabMonth: "📅 30日間月間プラン",
+        lblBreakfastTitle: "朝食",
+        lblLunchTitle: "昼食",
+        lblDinnerTitle: "夕食",
+        lblRecipeHeader: "🍳 レシピと作り方:",
+        btnSwapBf: "🔄 朝食を変更",
+        btnSwapLu: "🔄 昼食を変更",
+        btnSwapDn: "🔄 夕食を変更",
+        btnViewRecipe: "レシピを見る",
+        txtWeekDesc: "詳細な7日間の献立スケジュール（材料とカロリー付き）:",
+        txtMonthDesc: "30日間の詳細な栄養プラン（日付をクリックしてレシピを表示）:",
+        modalTitle: "一日の食事詳細",
+        btnClose: "閉じる"
+      }
+    };
+
+    const breakfastOptions = [
+      {
+        name: {
+          en: "Avocado Toast with Eggs & Honey Yogurt",
+          my: "ထောပတ်သီးပေါင်မုန့်ကြက်ဥနှင့် ပျားရည်ဒိန်ချဉ်",
+          ja: "アボカドトースト・卵・はちみつヨーグルト"
+        },
+        cal: 450,
+        ing: {
+          en: "Whole grain bread, Avocado, 2 Boiled eggs, Greek yogurt, Honey",
+          my: "ဂျုံကြမ်းပေါင်မုန့်၊ ထောပတ်သီး၊ ပြုတ်ထားသောကြက်ဥ ၂ လုံး၊ ဂရိဒိန်ချဉ်၊ ပျားရည်",
+          ja: "全粒粉パン、アボカド、ゆで卵2個、ギリシャヨーグルト、はちみつ"
+        },
+        step1: {
+          en: "Toast 2 slices of whole grain bread and mash 1/2 ripe avocado on top.",
+          my: "ဂျုံကြမ်းပေါင်မုန့် ၂ ချပ်ကို မီးကင်ပြီး မှည့်နေသော ထောပတ်သီးတစ်ခြမ်းကို ချေ၍ အပေါ်မှ တင်ပါ။",
+          ja: "全粒粉パン2枚をトーストし、熟したアボカド1/2個をつぶしてのせます。"
+        },
+        step2: {
+          en: "Top with 2 soft-boiled eggs, salt, and pepper.",
+          my: "အနှစ်ပျော့ပြုတ်ထားသော ကြက်ဥ ၂ လုံး၊ ဆားနှင့် ငရုတ်ကောင်းမှုန့် အနည်းငယ် ထည့်ပါ။",
+          ja: "半熟ゆで卵2個をのせ、塩とこしょうで味を調えます。"
+        },
+        step3: {
+          en: "Serve alongside 150g Greek yogurt drizzled with honey.",
+          my: "ဂရိဒိန်ချဉ် ၁၅၀ ဂရမ်ပေါ်တွင် ပျားရည်ဆမ်း၍ တွဲဖက်သုံးဆောင်ပါ။",
+          ja: "ギリシャヨーグルト150gにはちみつをかけ、一緒に添えます。"
+        }
+      },
+      {
+        name: {
+          en: "Oatmeal Banana Bowl with Almond Butter",
+          my: "ဗာဒံထောပတ်နှင့် ငှက်ပျောသီးအုတ်ဂျုံပန်းကန်",
+          ja: "アーモンドバター＆バナナオートミールボウル"
+        },
+        cal: 420,
+        ing: {
+          en: "Rolled oats, Almond milk, 1 Banana, 1 tbsp Almond butter, Chia seeds",
+          my: "အုတ်ဂျုံ၊ ဗာဒံနို့၊ ငှက်ပျောသီး ၁ လုံး၊ ဗာဒံထောပတ် စားပွဲဇွန်း ၁ ဇွန်း၊ ချီယာစေ့",
+          ja: "ロールドオーツ、アーモンドミルク、バナナ1本、アーモンドバター大さじ1、チアシード"
+        },
+        step1: {
+          en: "Cook rolled oats in almond milk over medium heat.",
+          my: "မီးအသင့်တင့်ဖြင့် အုတ်ဂျုံကို ဗာဒံနို့ထဲတွင် ကျက်သည်အထိ ကျိုပါ။",
+          ja: "中火でアーモンドミルクを使い、ロールドオーツを煮ます。"
+        },
+        step2: {
+          en: "Top with sliced banana and a tablespoon of almond butter.",
+          my: "လှီးထားသော ငှက်ပျောသီးနှင့် ဗာဒံထောပတ် စားပွဲဇွန်း ၁ ဇွန်း ထည့်ပါ။",
+          ja: "スライスしたバナナとアーモンドバター大さじ1をのせます。"
+        },
+        step3: {
+          en: "Sprinkle chia seeds and enjoy warm.",
+          my: "ချီယာစေ့ဖြူးပြီး ပူပူနွေးနွေး သုံးဆောင်ပါ။",
+          ja: "チアシードをふりかけ、温かいうちに召し上がってください。"
+        }
+      },
+      {
+        name: {
+          en: "Japanese Tamagoyaki & Salmon Breakfast Set",
+          my: "ဂျပန်စတိုင် ကြက်ဥလိပ်နှင့် ဆယ်လ်မွန် နံနက်စာအစုံ",
+          ja: "だし巻き卵と焼き鮭の和朝食セット"
+        },
+        cal: 460,
+        ing: {
+          en: "Grilled Salmon, Rolled Omelet (Tamagoyaki), Steamed Rice, Miso Soup",
+          my: "ကင်ထားသော ဆယ်လ်မွန်ငါး၊ ကြက်ဥလိပ် (Tamagoyaki)၊ ထမင်းဖြူ၊ မီဆိုစွပ်ပြုတ်",
+          ja: "焼き鮭、だし巻き卵、ご飯、味噌汁"
+        },
+        step1: {
+          en: "Grill a small fillet of salted salmon until crisp.",
+          my: "ဆားနယ်ထားသော ဆယ်လ်မွန်ငါးအသားလွှာကို ကြွပ်ရွလာသည်အထိ ကင်ပါ။",
+          ja: "塩鮭の切り身を皮がパリッとするまで焼きます。"
+        },
+        step2: {
+          en: "Prepare 2-egg Japanese rolled omelet (tamagoyaki).",
+          my: "ကြက်ဥ ၂ လုံးဖြင့် ဂျပန်စတိုင် ကြက်ဥလိပ် ပြုလုပ်ပါ။",
+          ja: "卵2個を使ってだし巻き卵を作ります。"
+        },
+        step3: {
+          en: "Serve with a bowl of rice and warm miso soup.",
+          my: "ထမင်းတစ်ပန်းကန်၊ မီဆိုစွပ်ပြုတ်ပူပူတို့နှင့် တွဲဖက်သုံးဆောင်ပါ။",
+          ja: "ご飯と温かい味噌汁を添えて完成です。"
+        }
+      }
+    ];
+
+    const lunchOptions = [
+      {
+        name: {
+          en: "Chicken Teriyaki Rice Bowl with Broccoli",
+          my: "ဘရိုကိုလီနှင့် တယ်ရီယာကီ ကြက်သားထမင်းပန်းကန်",
+          ja: "チキン照り焼き丼・ブロッコリー添え"
+        },
+        cal: 680,
+        ing: {
+          en: "Grilled Chicken thigh, Japanese White Rice, Broccoli, Teriyaki sauce",
+          my: "ကင်ထားသော ကြက်ပေါင်သား၊ ဂျပန်ဆန်ထမင်းဖြူ၊ ဘရိုကိုလီ၊ တယ်ရီယာကီဆော့စ်",
+          ja: "鶏もも肉、白米、ブロッコリー、照り焼きソース"
+        },
+        step1: {
+          en: "Pan-sear 180g chicken thigh until golden and glaze with teriyaki sauce.",
+          my: "ကြက်ပေါင်သား ၁၈၀ ဂရမ်ကို ရွှေဝါရောင်သန်းလာသည်အထိ ကြော်ပြီး တယ်ရီယာကီဆော့စ် သုတ်ပါ။",
+          ja: "鶏もも肉180gを焼き色がつくまで焼き、照り焼きソースを絡めます。"
+        },
+        step2: {
+          en: "Serve over a bowl of steamed white rice (200g).",
+          my: "ပေါင်းထားသော ထမင်းဖြူ (၂၀၀ ဂရမ်) ပေါ်တွင် တင်ပါ။",
+          ja: "温かい白米（200g）の上に盛り付けます。"
+        },
+        step3: {
+          en: "Add steamed broccoli and sprinkle sesame seeds on top.",
+          my: "ပြုတ်ထားသော ဘရိုကိုလီထည့်ပြီး နှမ်းစေ့အနည်းငယ် ဖြူးပါ။",
+          ja: "茹でたブロッコリーを添え、ごまをふりかけます。"
+        }
+      },
+      {
+        name: {
+          en: "Quinoa Salmon Salad with Avocado & Lemon Dressing",
+          my: "ထောပတ်သီးနှင့် သံပရာသီးဆော့စ်ပါ ကွီနွာဆယ်လ်မွန်သုပ်",
+          ja: "キヌアとサーモンのアボカドサラダ（レモン風味）"
+        },
+        cal: 620,
+        ing: {
+          en: "Cooked Quinoa, Grilled Salmon fillet, Mixed greens, Avocado, Olive oil",
+          my: "ပြုတ်ပြီးသား ကွီနွာ၊ ကင်ထားသော ဆယ်လ်မွန်ငါး၊ ဟင်းရွက်စုံ၊ ထောပတ်သီး၊ သံလွင်ဆီ",
+          ja: "ゆでキヌア、焼きサーモン、葉物野菜、アボカド、オリーブオイル"
+        },
+        step1: {
+          en: "Toss cooked quinoa with fresh mixed greens and cubed avocado.",
+          my: "ပြုတ်ထားသော ကွီနွာကို လတ်ဆတ်သော ဟင်းရွက်စုံ၊ အတုံးလေးများတုံးထားသော ထောပတ်သီးတို့နှင့် ရောနယ်ပါ။",
+          ja: "ゆでたキヌア、葉物野菜、角切りアボカドを混ぜ合わせます。"
+        },
+        step2: {
+          en: "Top with flaked grilled salmon.",
+          my: "ကင်ထားသော ဆယ်လ်မွန်ငါးသားကို အပေါ်မှ ဖြူးတင်ပါ။",
+          ja: "ほぐした焼きサーモンを上にのせます。"
+        },
+        step3: {
+          en: "Drizzle with extra virgin olive oil and fresh lemon juice.",
+          my: "သံလွင်ဆီစစ်စစ်နှင့် လတ်ဆတ်သော သံပရာရည် ဆမ်း၍ သုံးဆောင်ပါ။",
+          ja: "エキストラバージンオリーブオイルとレモン果汁をかけます。"
+        }
+      },
+      {
+        name: {
+          en: "Beef Bulgogi with Rice and Kimchi",
+          my: "ထမင်းနှင့် ကင်မ်ချီပါ ဘူလ်ဂိုဂီ အမဲသားကြော်",
+          ja: "牛プルコギ・ご飯・キムチセット"
+        },
+        cal: 710,
+        ing: {
+          en: "Marinated Beef slices, Steamed rice, Kimchi, Sesame oil, Spinach",
+          my: "နှပ်ထားသော အမဲသားလွှာ၊ ထမင်းဖြူ၊ ကင်မ်ချီ၊ နှမ်းဆီ၊ ဟင်းနုနွယ်ရွက်",
+          ja: "味付き牛肉スライス、ご飯、キムチ、ごま油、ほうれん草"
+        },
+        step1: {
+          en: "Stir-fry marinated beef slices with onions and sesame oil.",
+          my: "နှပ်ထားသော အမဲသားလွှာများကို ကြက်သွန်နီ၊ နှမ်းဆီတို့နှင့် မွှေးလာသည်အထိ ကြော်ပါ။",
+          ja: "味付き牛肉と玉ねぎをごま油で炒めます。"
+        },
+        step2: {
+          en: "Serve hot over steamed rice alongside traditional kimchi.",
+          my: "ပူပူနွေးနွေး ထမင်းပေါ်တွင် တင်ပြီး ကင်မ်ချီနှင့် တွဲဖက်ပါ။",
+          ja: "温かいご飯にのせ、キムチを添えます。"
+        },
+        step3: {
+          en: "Add seasoned spinach namul on the side.",
+          my: "နှမ်းဆီနယ်ထားသော ဟင်းနုနွယ် နာမူလ်ကို ဘေးတွင် ထည့်ပါ။",
+          ja: "ほうれん草のナムルを添えて完成です。"
+        }
+      }
+    ];
+
+    const dinnerOptions = [
+      {
+        name: {
+          en: "Beef Steak with Baked Potato & Asparagus",
+          my: "ဖုတ်ထားသော အာလူးနှင့် ကညွတ်ပါ အမဲသားစတိတ်",
+          ja: "ビーフステーキ・ベイクドポテト・アスパラ添え"
+        },
+        cal: 650,
+        ing: {
+          en: "Sirloin steak (180g), Baked Potato, Butter, Roasted Asparagus",
+          my: "ဆာလွိုင်းအမဲသားစတိတ် (၁၈၀ ဂရမ်)၊ ဖုတ်ထားသော အာလူး၊ ထောပတ်၊ ကင်ထားသော ကညွတ်",
+          ja: "サーロインステーキ（180g）、ベイクドポテト、バター、焼きアスパラ"
+        },
+        step1: {
+          en: "Pan-fry sirloin steak with garlic and butter for 3-4 mins each side.",
+          my: "ဆာလွိုင်းအမဲသားစတိတ်ကို ကြက်သွန်ဖြူ၊ ထောပတ်တို့ဖြင့် တစ်ဖက်လျှင် ၃-၄ မိနစ်စီ ကြော်ပါ။",
+          ja: "にんにくとバターでサーロインステーキを片面3〜4分ずつ焼きます。"
+        },
+        step2: {
+          en: "Bake 1 medium potato with a dollop of fresh butter.",
+          my: "အလတ်စား အာလူး ၁ လုံးကို ဖုတ်ပြီး ထောပတ်အနည်းငယ် ထည့်ပါ။",
+          ja: "中サイズのじゃがいも1個を焼き、バターをのせます。"
+        },
+        step3: {
+          en: "Roast asparagus with olive oil and serve warm.",
+          my: "ကညွတ်ကို သံလွင်ဆီဖြင့် ကင်ပြီး ပူပူနွေးနွေး သုံးဆောင်ပါ။",
+          ja: "アスパラをオリーブオイルで焼き、温かいうちに添えます。"
+        }
+      },
+      {
+        name: {
+          en: "Baked Lemon Herb Fish with Sweet Potato",
+          my: "ကန်စွန်းဥပါ သံပရာသီးနှင့် ဟင်းခတ်မွှေး ငါးဖုတ်",
+          ja: "レモンハーブ焼き魚・さつまいも添え"
+        },
+        cal: 580,
+        ing: {
+          en: "White fish fillet, Lemon, Herbs, Baked Sweet Potato, Green beans",
+          my: "ငါးဖြူအသားလွှာ၊ သံပရာသီး၊ ဟင်းခတ်အမွှေးအကြိုင်၊ ဖုတ်ထားသော ကန်စွန်းဥ၊ ပဲတောင့်ရှည်",
+          ja: "白身魚の切り身、レモン、ハーブ、焼きさつまいも、いんげん"
+        },
+        step1: {
+          en: "Season fish fillet with lemon, garlic, herbs, and olive oil.",
+          my: "ငါးအသားလွှာကို သံပရာရည်၊ ကြက်သွန်ဖြူ၊ ဟင်းခတ်အမွှေးအကြိုင်၊ သံလွင်ဆီတို့ဖြင့် နယ်ပါ။",
+          ja: "白身魚にレモン、にんにく、ハーブ、オリーブオイルで下味をつけます。"
+        },
+        step2: {
+          en: "Bake at 200°C for 15 minutes until tender.",
+          my: "၂၀၀°C ဖြင့် ၁၅ မိနစ်ခန့် အသားနူးလာသည်အထိ ဖုတ်ပါ။",
+          ja: "200℃のオーブンで15分ほど、火が通るまで焼きます。"
+        },
+        step3: {
+          en: "Serve with a roasted sweet potato and steamed green beans.",
+          my: "ဖုတ်ထားသော ကန်စွန်းဥ၊ ပြုတ်ထားသော ပဲတောင့်ရှည်တို့နှင့် တွဲဖက်သုံးဆောင်ပါ။",
+          ja: "焼きさつまいもと茹でたいんげんを添えます。"
+        }
+      },
+      {
+        name: {
+          en: "Tofu Vegetable Stir-fry with Brown Rice",
+          my: "ဆန်လုံးညိုထမင်းနှင့် ပဲပြားဟင်းရွက်ကြော်",
+          ja: "豆腐と野菜の炒め物・玄米添え"
+        },
+        cal: 530,
+        ing: {
+          en: "Firm Tofu, Bell peppers, Zucchini, Mushrooms, Brown rice, Soy sauce",
+          my: "ပဲပြားတောင့်၊ ငရုတ်ပွ၊ ဇုကီနီ၊ မှို၊ ဆန်လုံးညိုထမင်း၊ ပဲငံပြာရည်",
+          ja: "木綿豆腐、パプリカ、ズッキーニ、きのこ類、玄米、醤油"
+        },
+        step1: {
+          en: "Pan-fry cubed firm tofu until golden brown.",
+          my: "အတုံးလေးများတုံးထားသော ပဲပြားကို ရွှေညိုရောင်သန်းလာသည်အထိ ကြော်ပါ။",
+          ja: "角切りにした木綿豆腐をきつね色になるまで焼きます。"
+        },
+        step2: {
+          en: "Stir-fry mixed vegetables with garlic and low-sodium soy sauce.",
+          my: "ဟင်းရွက်စုံကို ကြက်သွန်ဖြူ၊ ပဲငံပြာရည်အပျော့စားတို့ဖြင့် ကြော်ပါ။",
+          ja: "野菜ミックスをにんにくと減塩醤油で炒めます。"
+        },
+        step3: {
+          en: "Serve over a warm bowl of nutrient-rich brown rice.",
+          my: "အာဟာရပြည့်ဝသော ဆန်လုံးညိုထမင်းပူပူပေါ်တွင် တင်၍ သုံးဆောင်ပါ။",
+          ja: "栄養豊富な温かい玄米と一緒に盛り付けます。"
+        }
+      }
+    ];
+
+    let currentBfIndex = 0;
+    let currentLuIndex = 0;
+    let currentDnIndex = 0;
+
+    function getElement(id) {
+      return document.getElementById(id);
+    }
+
+    function getCurrentLang() {
+      return getElement("langSelect")?.value || "en";
+    }
+
+    function getMealText(fieldValue, lang = getCurrentLang()) {
+      if (fieldValue && typeof fieldValue === "object") {
+        return fieldValue[lang] || fieldValue.en || fieldValue.my || fieldValue.ja || "";
+      }
+      return fieldValue || "";
+    }
+
+    function renderCurrentMeals(lang = getCurrentLang()) {
+      const mealConfigs = [
+        { prefix: "bf", meal: breakfastOptions[currentBfIndex] },
+        { prefix: "lu", meal: lunchOptions[currentLuIndex] },
+        { prefix: "dn", meal: dinnerOptions[currentDnIndex] }
+      ];
+
+      const ingPrefix = lang === "my" ? "ပါဝင်ပစ္စည်းများ" : lang === "ja" ? "材料" : "Ingredients";
+      const stepLabel = lang === "my" ? "အဆင့်" : lang === "ja" ? "ステップ" : "Step";
+
+      mealConfigs.forEach(({ prefix, meal }) => {
+        const nameEl = getElement(`${prefix}Name`);
+        const calEl = getElement(`${prefix}Cal`);
+        const ingEl = getElement(`${prefix}Ing`);
+        const s1El = getElement(`${prefix}Step1`);
+        const s2El = getElement(`${prefix}Step2`);
+        const s3El = getElement(`${prefix}Step3`);
+
+        if (nameEl) nameEl.textContent = getMealText(meal.name, lang);
+        if (calEl) calEl.textContent = `${meal.cal} kcal`;
+        if (ingEl) ingEl.textContent = `${ingPrefix}: ${getMealText(meal.ing, lang)}`;
+        if (s1El) s1El.innerHTML = `• <strong>${stepLabel} 1:</strong> ${getMealText(meal.step1, lang)}`;
+        if (s2El) s2El.innerHTML = `• <strong>${stepLabel} 2:</strong> ${getMealText(meal.step2, lang)}`;
+        if (s3El) s3El.innerHTML = `• <strong>${stepLabel} 3:</strong> ${getMealText(meal.step3, lang)}`;
+      });
+    }
+
+    function swapMeal(type) {
+      if (type === "breakfast") {
+        currentBfIndex = (currentBfIndex + 1) % breakfastOptions.length;
+      } else if (type === "lunch") {
+        currentLuIndex = (currentLuIndex + 1) % lunchOptions.length;
+      } else if (type === "dinner") {
+        currentDnIndex = (currentDnIndex + 1) % dinnerOptions.length;
+      }
+      renderCurrentMeals();
+    }
+
+    function toggleRecipe(id) {
+      const recipeEl = getElement(id);
+      if (recipeEl) {
+        recipeEl.classList.toggle("hidden");
+      }
+    }
+
+    function openModal(title, bfName, luName, dnName, totalCal, bf = null, lu = null, dn = null) {
+      const lang = getCurrentLang();
+      const totalLabel = lang === "my" ? "ခန့်မှန်း စုစုပေါင်း ကယ်လိုရီ" : lang === "ja" ? "推定合計カロリー" : "Total Estimated Calories";
+      const ingLabel = lang === "my" ? "ပါဝင်ပစ္စည်းများ" : lang === "ja" ? "材料" : "Ingredients";
+      const stepLabel = lang === "my" ? "အဆင့်" : lang === "ja" ? "ステップ" : "Step";
+      const fallbackIng = lang === "my" ? "ကျန်းမာရေးနှင့်ညီညွတ်သော ပါဝင်ပစ္စည်းများ" : lang === "ja" ? "バランスの取れた食材" : "Standard healthy ingredients";
+
+      const renderStepsHtml = (mealObj) => {
+        if (!mealObj) return "";
+        return `
+          <div class="mt-2 pt-2 border-t border-gray-200 dark:border-gray-600 text-[11px] space-y-1 text-gray-600 dark:text-gray-300">
+            <p>• <strong>${stepLabel} 1:</strong> ${getMealText(mealObj.step1, lang)}</p>
+            <p>• <strong>${stepLabel} 2:</strong> ${getMealText(mealObj.step2, lang)}</p>
+            <p>• <strong>${stepLabel} 3:</strong> ${getMealText(mealObj.step3, lang)}</p>
+          </div>
+        `;
+      };
+
+      if (getElement("mealModalTitle")) getElement("mealModalTitle").textContent = title;
+      const body = getElement("mealModalBody");
+      if (body) {
+        body.innerHTML = `
+          <div class="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-1">
+            <p class="font-bold text-emerald-800 dark:text-emerald-300">${totalLabel}: ${totalCal} kcal</p>
+          </div>
+          <div class="space-y-3 pt-2">
+            <div class="p-3 bg-gray-50 dark:bg-gray-700/40 rounded-xl border dark:border-gray-600 space-y-1">
+              <p class="font-bold text-gray-800 dark:text-white">🌅 ${lang === "my" ? "နံနက်စာ" : lang === "ja" ? "朝食" : "Breakfast"}: ${bfName}</p>
+              <p class="text-gray-500 dark:text-gray-400">${ingLabel}: ${bf ? getMealText(bf.ing, lang) : fallbackIng}</p>
+              ${renderStepsHtml(bf)}
+            </div>
+            <div class="p-3 bg-gray-50 dark:bg-gray-700/40 rounded-xl border dark:border-gray-600 space-y-1">
+              <p class="font-bold text-gray-800 dark:text-white">☀️ ${lang === "my" ? "နေ့လယ်စာ" : lang === "ja" ? "昼食" : "Lunch"}: ${luName}</p>
+              <p class="text-gray-500 dark:text-gray-400">${ingLabel}: ${lu ? getMealText(lu.ing, lang) : fallbackIng}</p>
+              ${renderStepsHtml(lu)}
+            </div>
+            <div class="p-3 bg-gray-50 dark:bg-gray-700/40 rounded-xl border dark:border-gray-600 space-y-1">
+              <p class="font-bold text-gray-800 dark:text-white">🌙 ${lang === "my" ? "ညစာ" : lang === "ja" ? "夕食" : "Dinner"}: ${dnName}</p>
+              <p class="text-gray-500 dark:text-gray-400">${ingLabel}: ${dn ? getMealText(dn.ing, lang) : fallbackIng}</p>
+              ${renderStepsHtml(dn)}
+            </div>
+          </div>
+        `;
+      }
+      getElement("mealModal")?.classList.remove("hidden");
+    }
+
+    function renderWeekPlan(forceRender = false) {
+      const container = getElement("weekGridContainer");
+      if (!container) return;
+      if (!forceRender && container.children.length > 0) return;
+      container.innerHTML = "";
+
+      const lang = getCurrentLang();
+      const days = lang === "my"
+        ? ["နေ့ ၁ (တနင်္လာ)", "နေ့ ၂ (အင်္ဂါ)", "နေ့ ၃ (ဗုဒ္ဓဟူး)", "နေ့ ၄ (ကြာသပတေး)", "နေ့ ၅ (သောကြာ)", "နေ့ ၆ (စနေ)", "နေ့ ၇ (တနင်္ဂနွေ)"]
+        : lang === "ja"
+        ? ["1日目（月曜）", "2日目（火曜）", "3日目（水曜）", "4日目（木曜）", "5日目（金曜）", "6日目（土曜）", "7日目（日曜）"]
+        : ["Day 1 (Monday)", "Day 2 (Tuesday)", "Day 3 (Wednesday)", "Day 4 (Thursday)", "Day 5 (Friday)", "Day 6 (Saturday)", "Day 7 (Sunday)"];
+
+      const lblBf = lang === "my" ? "နံနက်စာ" : lang === "ja" ? "朝食" : "Breakfast";
+      const lblLu = lang === "my" ? "နေ့လယ်စာ" : lang === "ja" ? "昼食" : "Lunch";
+      const lblDn = lang === "my" ? "ညစာ" : lang === "ja" ? "夕食" : "Dinner";
+      const btnTxt = lang === "my" ? "အသေးစိတ်ကြည့်ရန်" : lang === "ja" ? "詳細を見る" : "View Details";
+
+      days.forEach((day, idx) => {
+        const bf = breakfastOptions[idx % breakfastOptions.length];
+        const lu = lunchOptions[idx % lunchOptions.length];
+        const dn = dinnerOptions[idx % dinnerOptions.length];
+        const totalCal = bf.cal + lu.cal + dn.cal;
+
+        const bfName = getMealText(bf.name, lang);
+        const luName = getMealText(lu.name, lang);
+        const dnName = getMealText(dn.name, lang);
+
+        const card = document.createElement("div");
+        card.className = "bg-gray-50 dark:bg-gray-700/40 p-4 rounded-xl border border-gray-100 dark:border-gray-600 space-y-2 shadow-sm";
+        card.innerHTML = `
+          <div class="flex justify-between items-center font-bold text-gray-800 dark:text-white">
+            <span>${day}</span>
+            <span class="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded">${totalCal} kcal</span>
+          </div>
+          <p class="text-gray-500 dark:text-gray-300"><strong>${lblBf}:</strong> ${bfName}</p>
+          <p class="text-gray-500 dark:text-gray-300"><strong>${lblLu}:</strong> ${luName}</p>
+          <p class="text-gray-500 dark:text-gray-300"><strong>${lblDn}:</strong> ${dnName}</p>
+          <button type="button" class="view-week-btn w-full mt-2 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">${btnTxt}</button>
+        `;
+        card.querySelector(".view-week-btn").onclick = () => openModal(day, bfName, luName, dnName, totalCal, bf, lu, dn);
+        container.appendChild(card);
+      });
+    }
+
+    function renderMonthPlan(forceRender = false) {
+      const container = getElement("monthlyGridContainer");
+      if (!container) return;
+      if (!forceRender && container.children.length > 0) return;
+      container.innerHTML = "";
+
+      const lang = getCurrentLang();
+      const dayPrefix = lang === "my" ? "နေ့" : lang === "ja" ? "日目" : "Day";
+      const clickHint = lang === "my" ? "ချက်ပြုတ်နည်းကြည့်ရန် နှိပ်ပါ" : lang === "ja" ? "クリックしてレシピを表示" : "Click for recipe";
+
+      for (let i = 1; i <= 30; i++) {
+        const bf = breakfastOptions[i % breakfastOptions.length];
+        const lu = lunchOptions[i % lunchOptions.length];
+        const dn = dinnerOptions[i % dinnerOptions.length];
+        const totalCal = bf.cal + lu.cal + dn.cal;
+
+        const dayLabel = lang === "ja" ? `${i}${dayPrefix}` : `${dayPrefix} ${i}`;
+        const bfName = getMealText(bf.name, lang);
+        const luName = getMealText(lu.name, lang);
+        const dnName = getMealText(dn.name, lang);
+
+        const card = document.createElement("div");
+        card.className = "bg-gray-50 dark:bg-gray-700/40 p-3 rounded-xl border border-gray-100 dark:border-gray-600 flex flex-col justify-between space-y-2 shadow-sm cursor-pointer hover:border-emerald-500 transition";
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-center font-bold text-gray-800 dark:text-white text-xs">
+              <span>${dayLabel}</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">${totalCal} kcal</span>
+            </div>
+            <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">🍳 ${bfName}</p>
+          </div>
+          <span class="text-[10px] text-center text-emerald-600 dark:text-emerald-400 font-medium underline">${clickHint}</span>
+        `;
+        card.onclick = () => openModal(`${dayLabel} Plan`, bfName, luName, dnName, totalCal, bf, lu, dn);
+        container.appendChild(card);
+      }
+    }
+
+    function applyLanguage() {
+      const lang = getCurrentLang();
+      const t = translations[lang] || translations.en;
+
+      if (getElement("mealPageTitle")) getElement("mealPageTitle").textContent = t.pageTitle;
+      if (getElement("mealPageSubtitle")) getElement("mealPageSubtitle").textContent = t.pageSubtitle;
+      if (getElement("btnBackDashboard")) getElement("btnBackDashboard").textContent = t.backDashboard;
+      if (getElement("tabToday")) getElement("tabToday").textContent = t.tabToday;
+      if (getElement("tabWeek")) getElement("tabWeek").textContent = t.tabWeek;
+      if (getElement("tabMonth")) getElement("tabMonth").textContent = t.tabMonth;
+
+      if (getElement("lblBreakfastTitle")) getElement("lblBreakfastTitle").textContent = t.lblBreakfastTitle;
+      if (getElement("lblLunchTitle")) getElement("lblLunchTitle").textContent = t.lblLunchTitle;
+      if (getElement("lblDinnerTitle")) getElement("lblDinnerTitle").textContent = t.lblDinnerTitle;
+
+      if (getElement("btnSwapBf")) getElement("btnSwapBf").textContent = t.btnSwapBf;
+      if (getElement("btnSwapLu")) getElement("btnSwapLu").textContent = t.btnSwapLu;
+      if (getElement("btnSwapDn")) getElement("btnSwapDn").textContent = t.btnSwapDn;
+
+      if (getElement("txtWeekDesc")) getElement("txtWeekDesc").textContent = t.txtWeekDesc;
+      if (getElement("txtMonthDesc")) getElement("txtMonthDesc").textContent = t.txtMonthDesc;
+
+      document.querySelectorAll(".lblRecipeHeader").forEach((el) => {
+        el.textContent = t.lblRecipeHeader;
+      });
+      document.querySelectorAll(".btnViewRecipe").forEach((el) => {
+        el.textContent = t.btnViewRecipe;
+      });
+      document.querySelectorAll(".btnCloseModal").forEach((el) => {
+        el.textContent = t.btnClose;
+      });
+
+      renderCurrentMeals(lang);
+      renderWeekPlan(true);
+      renderMonthPlan(true);
+    }
+
+    function switchMealTab(tabName) {
+      const tabToday = getElement("tabToday");
+      const tabWeek = getElement("tabWeek");
+      const tabMonth = getElement("tabMonth");
+      const contentToday = getElement("contentToday");
+      const contentWeek = getElement("contentWeek");
+      const contentMonth = getElement("contentMonth");
+
+      [tabToday, tabWeek, tabMonth].forEach((tab) => {
+        if (tab) {
+          tab.className = "pb-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 whitespace-nowrap cursor-pointer transition";
+        }
+      });
+      [contentToday, contentWeek, contentMonth].forEach((content) => {
+        if (content) content.classList.add("hidden");
+      });
+
+      if (tabName === "today") {
+        if (tabToday) tabToday.className = "pb-2 border-b-2 border-emerald-600 text-emerald-600 whitespace-nowrap cursor-pointer";
+        if (contentToday) contentToday.classList.remove("hidden");
+        renderCurrentMeals();
+      } else if (tabName === "week") {
+        if (tabWeek) tabWeek.className = "pb-2 border-b-2 border-emerald-600 text-emerald-600 whitespace-nowrap cursor-pointer";
+        if (contentWeek) contentWeek.classList.remove("hidden");
+        renderWeekPlan();
+      } else if (tabName === "month") {
+        if (tabMonth) tabMonth.className = "pb-2 border-b-2 border-emerald-600 text-emerald-600 whitespace-nowrap cursor-pointer";
+        if (contentMonth) contentMonth.classList.remove("hidden");
+        renderMonthPlan();
+      }
+    }
+
+    getElement("langSelect")?.addEventListener("change", applyLanguage);
+    getElement("btnSwapBf")?.addEventListener("click", () => swapMeal("breakfast"));
+    getElement("btnSwapLu")?.addEventListener("click", () => swapMeal("lunch"));
+    getElement("btnSwapDn")?.addEventListener("click", () => swapMeal("dinner"));
+    getElement("btnMealDarkMode")?.addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+    });
+
+    getElement("tabToday")?.addEventListener("click", () => switchMealTab("today"));
+    getElement("tabWeek")?.addEventListener("click", () => switchMealTab("week"));
+    getElement("tabMonth")?.addEventListener("click", () => switchMealTab("month"));
+
+    getElement("btnCloseModal")?.addEventListener("click", () => getElement("mealModal")?.classList.add("hidden"));
+    getElement("btnCloseModalBottom")?.addEventListener("click", () => getElement("mealModal")?.classList.add("hidden"));
+
+    applyLanguage();
+  </script>
+</body>
+</html>
