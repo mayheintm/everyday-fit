@@ -539,6 +539,54 @@ function renderWaterGlasses() {
   }
 }
 
+function initWaterTracker() {
+  const btnSaveWater = getElement('btnSaveWater');
+  const btnResetWater = getElement('btnResetWater');
+  const alertEl = getElement('waterAlert');
+
+  renderWaterGlasses();
+
+  if (btnSaveWater) {
+    btnSaveWater.addEventListener('click', async () => {
+      if (waterCount <= 0) return;
+
+      if (waterAutoResetTimer) {
+        clearTimeout(waterAutoResetTimer);
+        waterAutoResetTimer = null;
+      }
+
+      const savedGlasses = waterCount;
+      await saveHistoryEntry({
+        type: "Water Tracker",
+        glasses: savedGlasses,
+        status: savedGlasses >= 10 ? "Goal Met" : `${savedGlasses} / 10 Glasses`
+      });
+
+      waterCount = 0;
+      waterHistorySavedForCurrentRun = false;
+      if (alertEl) {
+        alertEl.textContent = getText('waterPartialSaved');
+      }
+      renderWaterGlasses();
+    });
+  }
+
+  if (btnResetWater) {
+    btnResetWater.addEventListener('click', () => {
+      if (waterAutoResetTimer) {
+        clearTimeout(waterAutoResetTimer);
+        waterAutoResetTimer = null;
+      }
+      waterCount = 0;
+      waterHistorySavedForCurrentRun = false;
+      if (alertEl) {
+        alertEl.textContent = "";
+      }
+      renderWaterGlasses();
+    });
+  }
+}
+
 // ==========================================
 // 10. Sleep Tracker
 // ==========================================
@@ -949,43 +997,10 @@ document.addEventListener('DOMContentLoaded', () => {
     langSelect.addEventListener('change', applyLanguage);
   }
 
-  const btnResetWater = getElement('btnResetWater');
-  if (btnResetWater) {
-    btnResetWater.addEventListener('click', () => {
-      if (waterAutoResetTimer) {
-        clearTimeout(waterAutoResetTimer);
-        waterAutoResetTimer = null;
-      }
-      waterCount = 0;
-      waterHistorySavedForCurrentRun = false;
-      setTextById('waterAlert', "");
-      renderWaterGlasses();
-    });
-  }
-
-  const btnSaveWater = getElement('btnSaveWater');
-  if (btnSaveWater) {
-    btnSaveWater.addEventListener('click', async () => {
-      if (waterCount <= 0) return;
-      if (waterAutoResetTimer) {
-        clearTimeout(waterAutoResetTimer);
-        waterAutoResetTimer = null;
-      }
-      await saveHistoryEntry({
-        type: "Water Tracker",
-        glasses: waterCount,
-        status: waterCount >= 10 ? "Goal Met" : `${waterCount} / 10 Glasses`
-      });
-      setTextById('waterAlert', getText('waterPartialSaved'));
-      waterCount = 0;
-      waterHistorySavedForCurrentRun = false;
-      renderWaterGlasses();
-    });
-  }
-
   initDarkMode();
   initAuthAndHistory();
   initCalculator();
+  initWaterTracker();
   initSleepTracker();
   initWorkoutTracker();
   initChartControls();
